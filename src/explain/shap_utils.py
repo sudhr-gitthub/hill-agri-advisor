@@ -111,7 +111,21 @@ def explain_crop_local(
     return {"crop": target_crop, "factors": factors, "sentences": sentences, "chartjs": chartjs}
 
 
-def generate_global_shap_plots_and_sanity() -> pd.DataFrame:
+def verify_shap_additivity(
+    actual_probs: np.ndarray,
+    reconstructed_probs: np.ndarray,
+    tol: float = 1e-4,
+) -> float:
+    """Verify SHAP additivity (base + sum(shap) == model output) within tol; raise on failure."""
+    max_diff = float(np.max(np.abs(actual_probs - reconstructed_probs)))
+    if max_diff > tol:
+        raise AssertionError(
+            f"SHAP additivity check failed: max_abs_diff={max_diff:.6e} exceeds tol={tol:.1e}"
+        )
+    return max_diff
+
+
+def generate_global_shap_plots_and_sanity(tol: float = 1e-4) -> pd.DataFrame:
     """Save global SHAP summary plots for crop & fertilizer models and 50-row sanity check."""
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     bundle, explainer = _get_crop_explainer()
@@ -153,14 +167,19 @@ def generate_global_shap_plots_and_sanity() -> pd.DataFrame:
             {
                 "row_idx": r,
                 "pred_class": str(bundle["label_encoder"].classes_[c_idx]),
-                "model_prob": round(actual, 6),
-                "shap_reconstructed": round(recon, 6),
-                "abs_diff": round(abs(actual - recon), 7),
+                "model_prob": actual,
+                "shap_reconstructed": recon,
+                "abs_diff": abs(actual - recon),
             }
         )
     sanity_df = pd.DataFrame(sanity_rows)
     sanity_csv = config.RESULTS_DIR / "shap_sanity.csv"
     sanity_df.to_csv(sanity_csv, index=False)
+    max_diff = verify_shap_additivity(
+        sanity_df["model_prob"].to_numpy(dtype=float),
+        sanity_df["shap_reconstructed"].to_numpy(dtype=float),
+        tol=tol,
+    )
 
     # Global fertilizer SHAP plot (Nitrogen regressor)
     fert_bundle, fert_exp = _get_fert_explainer()
@@ -178,9 +197,7 @@ def generate_global_shap_plots_and_sanity() -> pd.DataFrame:
     fig2.savefig(config.FIGURES_DIR / "shap_fert_global.png", dpi=150)
     plt.close(fig2)
 
-    print(
-        f"Saved global SHAP plots and {sanity_csv} (max_abs_diff={sanity_df['abs_diff'].max():.2e})"
-    )
+    print(f"Saved global SHAP plots and {sanity_csv} (max_abs_diff={max_diff:.3e}, tol={tol:.1e})")
     return sanity_df
 
 

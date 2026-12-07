@@ -8,7 +8,11 @@ import torch
 
 import config
 from src.models.dqn_agent import QNetwork, train_dqn_single_seed
-from src.models.irrigation_baselines import evaluate_policy_episodes, policy_timer
+from src.models.irrigation_baselines import (
+    evaluate_policy_episodes,
+    policy_threshold_rain,
+    policy_timer,
+)
 from src.models.irrigation_env import SlopeIrrigationEnv, load_hill_weather_splits
 
 
@@ -91,7 +95,7 @@ def run_sensitivity_analysis() -> pd.DataFrame:
             eta=eta,
             noisy_forecast=False,
         )
-        timer_waters, dqn_waters, dqn_rewards = [], [], []
+        timer_waters, thresh_waters, dqn_waters, dqn_rewards = [], [], [], []
         crops = ["potato", "cabbage", "tea", "maize"]
         slopes = ["gentle", "moderate", "steep"]
 
@@ -112,7 +116,22 @@ def run_sensitivity_analysis() -> pd.DataFrame:
                     w_t += info["water_mm"]
                 timer_waters.append(w_t)
 
-                # DQN
+                # Threshold + Rain Rule
+                s_tr = env.reset(
+                    crop=crops[(loc_idx + s_idx) % 4],
+                    slope_class=sc,
+                    loc_idx=loc_idx,
+                    start_idx=15 * (loc_idx + 1),
+                    init_moisture=65.0,
+                )
+                w_tr = 0.0
+                done = False
+                while not done:
+                    s_tr, _, done, info = env.step(policy_threshold_rain(s_tr, env))
+                    w_tr += info["water_mm"]
+                thresh_waters.append(w_tr)
+
+                # DQN (best validation checkpoint models/dqn_best.pt)
                 s = env.reset(
                     crop=crops[(loc_idx + s_idx) % 4],
                     slope_class=sc,
@@ -133,16 +152,20 @@ def run_sensitivity_analysis() -> pd.DataFrame:
                 dqn_rewards.append(rew_d)
 
         t_mean = float(np.mean(timer_waters))
+        tr_mean = float(np.mean(thresh_waters))
         d_mean = float(np.mean(dqn_waters))
         saving_pct = (t_mean - d_mean) / max(1e-6, t_mean) * 100.0
+        saving_tr_pct = (tr_mean - d_mean) / max(1e-6, tr_mean) * 100.0
         rows.append(
             {
                 "perturbation": label,
                 "rho_scale": rho_scale,
                 "eta": round(eta, 4),
                 "timer_water_mm": round(t_mean, 1),
+                "threshold_rain_water_mm": round(tr_mean, 1),
                 "dqn_water_mm": round(d_mean, 1),
                 "water_saving_vs_timer_pct": round(saving_pct, 2),
+                "water_saving_vs_threshold_rain_pct": round(saving_tr_pct, 2),
                 "dqn_reward_mean": round(float(np.mean(dqn_rewards)), 2),
             }
         )
@@ -156,11 +179,19 @@ def run_sensitivity_analysis() -> pd.DataFrame:
     base_sav = sens_df.loc[
         sens_df["perturbation"] == "baseline", "water_saving_vs_timer_pct"
     ].values[0]
+    min_tr = sens_df["water_saving_vs_threshold_rain_pct"].min()
+    max_tr = sens_df["water_saving_vs_threshold_rain_pct"].max()
+    base_tr = sens_df.loc[
+        sens_df["perturbation"] == "baseline", "water_saving_vs_threshold_rain_pct"
+    ].values[0]
     summary = (
-        f"SIMULATOR SENSITIVITY SUMMARY (Reviewer R6)\n"
-        f"- Baseline water saving vs fixed timer: {base_sav:.2f}%\n"
+        f"SIMULATOR SENSITIVITY SUMMARY (Reviewer R6, using models/dqn_best.pt)\n"
+        f"- Baseline water saving vs fixed timer: {base_sav:.2f}% (vs Threshold+RainRule: {base_tr:.2f}%)\n"
         f"- Across +/-50% runoff (rho_s) and +/-10% efficiency (eta) perturbations, "
-        f"water saving stays between {min_sav:.2f}% and {max_sav:.2f}%.\n"
+        f"saving vs timer stays between {min_sav:.2f}% and {max_sav:.2f}% "
+        f"(and {min_tr:.2f}% to {max_tr:.2f}% vs Threshold+RainRule).\n"
+        f"- Note: Sensitivity evaluates the single best validation checkpoint (dqn_best.pt, 120 episodes, seed 43), "
+        f"whereas irrigation_results.csv reports the 5-seed mean (100 episodes/seed).\n"
         f"- Conclusion: The learned DQN policy's relative water saving is robust to plausible parameter uncertainty.\n"
     )
     (config.RESULTS_DIR / "sensitivity_summary.txt").write_text(summary, encoding="utf-8")

@@ -1,4 +1,5 @@
-SIMULATOR SENSITIVITY SUMMARY (Reviewer R6)
-- Baseline water saving vs fixed timer: 75.07%
-- Across +/-50% runoff (rho_s) and +/-10% efficiency (eta) perturbations, water saving stays between 71.53% and 77.22%.
+SIMULATOR SENSITIVITY SUMMARY (Reviewer R6, using models/dqn_best.pt)
+- Baseline water saving vs fixed timer: 75.07% (vs Threshold+RainRule: 47.97%)
+- Across +/-50% runoff (rho_s) and +/-10% efficiency (eta) perturbations, saving vs timer stays between 71.53% and 77.22% (and 33.95% to 58.08% vs Threshold+RainRule).
+- Note: Sensitivity evaluates the single best validation checkpoint (dqn_best.pt, 120 episodes, seed 43), whereas irrigation_results.csv reports the 5-seed mean (100 episodes/seed).
 - Conclusion: The learned DQN policy's relative water saving is robust to plausible parameter uncertainty.
