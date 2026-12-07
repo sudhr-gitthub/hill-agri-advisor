@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Callable
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -107,20 +108,22 @@ def run_irrigation_evaluation() -> pd.DataFrame:
     ]:
         m = evaluate_policy_episodes(fn, splits, split="test")
         saving = (timer_water - m["water_l_ha"]) / timer_water * 100.0
-        rows.append({
-            "policy": name,
-            "water_l_ha_mean": round(m["water_l_ha"], 1),
-            "water_l_ha_std": 0.0,
-            "stress_days_mean": round(m["stress_days"], 2),
-            "stress_days_std": 0.0,
-            "pump_minutes_mean": round(m["pump_minutes"], 1),
-            "pump_minutes_std": 0.0,
-            "runoff_loss_mm_mean": round(m["runoff_loss_mm"], 2),
-            "runoff_loss_mm_std": 0.0,
-            "reward_mean": round(m["reward"], 2),
-            "reward_std": 0.0,
-            "water_saving_vs_timer_pct": round(saving, 2),
-        })
+        rows.append(
+            {
+                "policy": name,
+                "water_l_ha_mean": round(m["water_l_ha"], 1),
+                "water_l_ha_std": 0.0,
+                "stress_days_mean": round(m["stress_days"], 2),
+                "stress_days_std": 0.0,
+                "pump_minutes_mean": round(m["pump_minutes"], 1),
+                "pump_minutes_std": 0.0,
+                "runoff_loss_mm_mean": round(m["runoff_loss_mm"], 2),
+                "runoff_loss_mm_std": 0.0,
+                "reward_mean": round(m["reward"], 2),
+                "reward_std": 0.0,
+                "water_saving_vs_timer_pct": round(saving, 2),
+            }
+        )
 
     # Evaluate 5-seed DQN
     dqn_runs: list[dict[str, float]] = []
@@ -137,20 +140,22 @@ def run_irrigation_evaluation() -> pd.DataFrame:
     dqn_df = pd.DataFrame(dqn_runs)
     dqn_water = float(dqn_df["water_l_ha"].mean())
     dqn_saving = (timer_water - dqn_water) / timer_water * 100.0
-    rows.append({
-        "policy": "DQN_5Seeds",
-        "water_l_ha_mean": round(dqn_water, 1),
-        "water_l_ha_std": round(float(dqn_df["water_l_ha"].std()), 1),
-        "stress_days_mean": round(float(dqn_df["stress_days"].mean()), 2),
-        "stress_days_std": round(float(dqn_df["stress_days"].std()), 2),
-        "pump_minutes_mean": round(float(dqn_df["pump_minutes"].mean()), 1),
-        "pump_minutes_std": round(float(dqn_df["pump_minutes"].std()), 1),
-        "runoff_loss_mm_mean": round(float(dqn_df["runoff_loss_mm"].mean()), 2),
-        "runoff_loss_mm_std": round(float(dqn_df["runoff_loss_mm"].std()), 2),
-        "reward_mean": round(float(dqn_df["reward"].mean()), 2),
-        "reward_std": round(float(dqn_df["reward"].std()), 2),
-        "water_saving_vs_timer_pct": round(dqn_saving, 2),
-    })
+    rows.append(
+        {
+            "policy": "DQN_5Seeds",
+            "water_l_ha_mean": round(dqn_water, 1),
+            "water_l_ha_std": round(float(dqn_df["water_l_ha"].std()), 1),
+            "stress_days_mean": round(float(dqn_df["stress_days"].mean()), 2),
+            "stress_days_std": round(float(dqn_df["stress_days"].std()), 2),
+            "pump_minutes_mean": round(float(dqn_df["pump_minutes"].mean()), 1),
+            "pump_minutes_std": round(float(dqn_df["pump_minutes"].std()), 1),
+            "runoff_loss_mm_mean": round(float(dqn_df["runoff_loss_mm"].mean()), 2),
+            "runoff_loss_mm_std": round(float(dqn_df["runoff_loss_mm"].std()), 2),
+            "reward_mean": round(float(dqn_df["reward"].mean()), 2),
+            "reward_std": round(float(dqn_df["reward"].std()), 2),
+            "water_saving_vs_timer_pct": round(dqn_saving, 2),
+        }
+    )
 
     res_df = pd.DataFrame(rows)
     out_csv = config.RESULTS_DIR / "irrigation_results.csv"

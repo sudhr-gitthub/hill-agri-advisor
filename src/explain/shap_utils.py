@@ -8,6 +8,7 @@ from typing import Any
 
 import joblib
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -15,7 +16,11 @@ import pandas as pd
 import shap
 
 import config
-from src.data.preprocess import add_encoded_terrain_cols, get_feature_columns, load_crop_hill_dataset
+from src.data.preprocess import (
+    add_encoded_terrain_cols,
+    get_feature_columns,
+    load_crop_hill_dataset,
+)
 from src.explain.plain_words import FRIENDLY_FEATURES, explain_factors_in_plain_words
 from src.models.fertilizer import FERT_FEATURE_COLS, generate_fertilizer_dataset
 
@@ -53,7 +58,9 @@ def _get_fert_explainer():
     return bundle, explainer
 
 
-def explain_crop_local(features: dict[str, Any], target_crop: str, top_k: int = 5) -> dict[str, Any]:
+def explain_crop_local(
+    features: dict[str, Any], target_crop: str, top_k: int = 5
+) -> dict[str, Any]:
     """Compute local SHAP explanation + plain-language sentences + Chart.js data."""
     bundle, explainer = _get_crop_explainer()
     le = bundle["label_encoder"]
@@ -85,14 +92,16 @@ def explain_crop_local(features: dict[str, Any], target_crop: str, top_k: int = 
     for i in top_idx:
         fname = names[i]
         friendly, unit = FRIENDLY_FEATURES.get(fname, (fname, ""))
-        factors.append({
-            "feature": fname,
-            "friendly_name": friendly,
-            "unit": unit,
-            "value": round(float(vals[i]), 2),
-            "shap_value": round(float(sv_vec[i]), 4),
-            "direction": "up" if sv_vec[i] >= 0 else "down",
-        })
+        factors.append(
+            {
+                "feature": fname,
+                "friendly_name": friendly,
+                "unit": unit,
+                "value": round(float(vals[i]), 2),
+                "shap_value": round(float(sv_vec[i]), 4),
+                "direction": "up" if sv_vec[i] >= 0 else "down",
+            }
+        )
 
     sentences = explain_factors_in_plain_words(factors, target_crop)
     chartjs = {
@@ -140,13 +149,15 @@ def generate_global_shap_plots_and_sanity() -> pd.DataFrame:
         base_r = extract_class_base_value(explainer.expected_value, c_idx)
         recon = float(base_r + np.sum(sv_r))
         actual = float(probs[r, c_idx])
-        sanity_rows.append({
-            "row_idx": r,
-            "pred_class": str(bundle["label_encoder"].classes_[c_idx]),
-            "model_prob": round(actual, 6),
-            "shap_reconstructed": round(recon, 6),
-            "abs_diff": round(abs(actual - recon), 7),
-        })
+        sanity_rows.append(
+            {
+                "row_idx": r,
+                "pred_class": str(bundle["label_encoder"].classes_[c_idx]),
+                "model_prob": round(actual, 6),
+                "shap_reconstructed": round(recon, 6),
+                "abs_diff": round(abs(actual - recon), 7),
+            }
+        )
     sanity_df = pd.DataFrame(sanity_rows)
     sanity_csv = config.RESULTS_DIR / "shap_sanity.csv"
     sanity_df.to_csv(sanity_csv, index=False)

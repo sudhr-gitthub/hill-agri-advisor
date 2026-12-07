@@ -78,23 +78,31 @@ def generate_fertilizer_dataset(n_rows: int = 20000, seed: int = config.SEED) ->
         c = str(chosen_crops[i])
         sc = str(chosen_slopes[i])
         info = kb[c]
-        req_n, req_p, req_k = float(info["N_req_kg_ha"]), float(info["P2O5_req_kg_ha"]), float(info["K2O_req_kg_ha"])
-        dn, dp, dk = compute_rule_dose(req_n, req_p, req_k, soil_n[i], soil_p[i], soil_k[i], sc, rain_48h[i])
-        records.append({
-            "crop": c,
-            "soil_N": round(float(soil_n[i]), 2),
-            "soil_P": round(float(soil_p[i]), 2),
-            "soil_K": round(float(soil_k[i]), 2),
-            "req_N": req_n,
-            "req_P2O5": req_p,
-            "req_K2O": req_k,
-            "slope_class": sc,
-            "slope_code": slope_code_map[sc],
-            "rain_48h_mm": round(float(rain_48h[i]), 2),
-            "dose_N_kg_ha": dn,
-            "dose_P2O5_kg_ha": dp,
-            "dose_K2O_kg_ha": dk,
-        })
+        req_n, req_p, req_k = (
+            float(info["N_req_kg_ha"]),
+            float(info["P2O5_req_kg_ha"]),
+            float(info["K2O_req_kg_ha"]),
+        )
+        dn, dp, dk = compute_rule_dose(
+            req_n, req_p, req_k, soil_n[i], soil_p[i], soil_k[i], sc, rain_48h[i]
+        )
+        records.append(
+            {
+                "crop": c,
+                "soil_N": round(float(soil_n[i]), 2),
+                "soil_P": round(float(soil_p[i]), 2),
+                "soil_K": round(float(soil_k[i]), 2),
+                "req_N": req_n,
+                "req_P2O5": req_p,
+                "req_K2O": req_k,
+                "slope_class": sc,
+                "slope_code": slope_code_map[sc],
+                "rain_48h_mm": round(float(rain_48h[i]), 2),
+                "dose_N_kg_ha": dn,
+                "dose_P2O5_kg_ha": dp,
+                "dose_K2O_kg_ha": dk,
+            }
+        )
     return pd.DataFrame(records)
 
 
@@ -148,6 +156,7 @@ def train_and_evaluate_fertilizer() -> pd.DataFrame:
 
     for name, reg in candidates.items():
         from sklearn.base import clone
+
         m_hold = clone(reg)
         m_hold.fit(X_tr, y_tr)
         h_mae, h_rmse, h_r2 = _eval_preds(y_te, m_hold.predict(X_te))
@@ -161,15 +170,17 @@ def train_and_evaluate_fertilizer() -> pd.DataFrame:
             cv_rmses.append(c_rmse)
             cv_r2s.append(c_r2)
 
-        rows.append({
-            "model": name,
-            "holdout_mae": round(h_mae, 3),
-            "holdout_rmse": round(h_rmse, 3),
-            "holdout_r2": round(h_r2, 4),
-            "cv5_mae_mean": round(float(np.mean(cv_maes)), 3),
-            "cv5_rmse_mean": round(float(np.mean(cv_rmses)), 3),
-            "cv5_r2_mean": round(float(np.mean(cv_r2s)), 4),
-        })
+        rows.append(
+            {
+                "model": name,
+                "holdout_mae": round(h_mae, 3),
+                "holdout_rmse": round(h_rmse, 3),
+                "holdout_r2": round(h_r2, 4),
+                "cv5_mae_mean": round(float(np.mean(cv_maes)), 3),
+                "cv5_rmse_mean": round(float(np.mean(cv_rmses)), 3),
+                "cv5_r2_mean": round(float(np.mean(cv_r2s)), 4),
+            }
+        )
 
         if h_r2 > best_r2:
             best_r2 = h_r2
@@ -186,7 +197,9 @@ def train_and_evaluate_fertilizer() -> pd.DataFrame:
         {"model": best_model, "model_name": best_name, "feature_order": FERT_FEATURE_COLS},
         config.MODELS_DIR / "fertilizer_model.joblib",
     )
-    print(f"Saved {out_csv} and models/fertilizer_model.joblib (best={best_name}, R2={best_r2:.4f})")
+    print(
+        f"Saved {out_csv} and models/fertilizer_model.joblib (best={best_name}, R2={best_r2:.4f})"
+    )
     print(res_df.to_string(index=False))
     return res_df
 
@@ -218,16 +231,18 @@ def fertilizer_advice(
     slope_code = {"gentle": 0, "moderate": 1, "steep": 2}.get(slope_class, 1)
 
     x = np.array(
-        [[
-            float(N),
-            float(P),
-            float(K),
-            float(info["N_req_kg_ha"]),
-            float(info["P2O5_req_kg_ha"]),
-            float(info["K2O_req_kg_ha"]),
-            float(slope_code),
-            rain_48h,
-        ]],
+        [
+            [
+                float(N),
+                float(P),
+                float(K),
+                float(info["N_req_kg_ha"]),
+                float(info["P2O5_req_kg_ha"]),
+                float(info["K2O_req_kg_ha"]),
+                float(slope_code),
+                rain_48h,
+            ]
+        ],
         dtype=float,
     )
     bundle = _load_fertilizer_bundle()

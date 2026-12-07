@@ -49,4 +49,6 @@ def test_lapse_rate_correct() -> None:
 
 
 def test_runoff_coefficient() -> None:
-    assert runoff_coefficient("gentle") < runoff_coefficient("moderate") < runoff_coefficient("steep")
+    assert (
+        runoff_coefficient("gentle") < runoff_coefficient("moderate") < runoff_coefficient("steep")
+    )

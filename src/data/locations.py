@@ -11,13 +11,62 @@ import requests
 import config
 
 DEFAULT_LOCATIONS: list[dict[str, Any]] = [
-    {"id": "coimbatore", "name": "Coimbatore", "lat": 11.0168, "lon": 76.9558, "district": "Coimbatore", "type": "plain"},
-    {"id": "ooty", "name": "Ooty", "lat": 11.4064, "lon": 76.6932, "district": "Nilgiris", "type": "hill"},
-    {"id": "coonoor", "name": "Coonoor", "lat": 11.3530, "lon": 76.7959, "district": "Nilgiris", "type": "hill"},
-    {"id": "kodaikanal", "name": "Kodaikanal", "lat": 10.2381, "lon": 77.4892, "district": "Dindigul", "type": "hill"},
-    {"id": "yercaud", "name": "Yercaud", "lat": 11.7753, "lon": 78.2092, "district": "Salem", "type": "hill"},
-    {"id": "kolli_hills", "name": "Kolli Hills", "lat": 11.2467, "lon": 78.3367, "district": "Namakkal", "type": "hill"},
-    {"id": "valparai", "name": "Valparai", "lat": 10.3270, "lon": 76.9510, "district": "Coimbatore", "type": "hill"},
+    {
+        "id": "coimbatore",
+        "name": "Coimbatore",
+        "lat": 11.0168,
+        "lon": 76.9558,
+        "district": "Coimbatore",
+        "type": "plain",
+    },
+    {
+        "id": "ooty",
+        "name": "Ooty",
+        "lat": 11.4064,
+        "lon": 76.6932,
+        "district": "Nilgiris",
+        "type": "hill",
+    },
+    {
+        "id": "coonoor",
+        "name": "Coonoor",
+        "lat": 11.3530,
+        "lon": 76.7959,
+        "district": "Nilgiris",
+        "type": "hill",
+    },
+    {
+        "id": "kodaikanal",
+        "name": "Kodaikanal",
+        "lat": 10.2381,
+        "lon": 77.4892,
+        "district": "Dindigul",
+        "type": "hill",
+    },
+    {
+        "id": "yercaud",
+        "name": "Yercaud",
+        "lat": 11.7753,
+        "lon": 78.2092,
+        "district": "Salem",
+        "type": "hill",
+    },
+    {
+        "id": "kolli_hills",
+        "name": "Kolli Hills",
+        "lat": 11.2467,
+        "lon": 78.3367,
+        "district": "Namakkal",
+        "type": "hill",
+    },
+    {
+        "id": "valparai",
+        "name": "Valparai",
+        "lat": 10.3270,
+        "lon": 76.9510,
+        "district": "Coimbatore",
+        "type": "hill",
+    },
 ]
 
 
@@ -36,7 +85,9 @@ def fetch_elevation_m(lat: float, lon: float) -> float:
     return round(float(elevations[0]), 1)
 
 
-def build_locations_json(dest: Path = config.LOCATIONS_JSON, force: bool = False) -> list[dict[str, Any]]:
+def build_locations_json(
+    dest: Path = config.LOCATIONS_JSON, force: bool = False
+) -> list[dict[str, Any]]:
     """Create or load locations.json with elevations from Open-Meteo."""
     if dest.exists() and not force:
         return load_locations(dest)
@@ -44,15 +95,17 @@ def build_locations_json(dest: Path = config.LOCATIONS_JSON, force: bool = False
     records: list[dict[str, Any]] = []
     for loc in DEFAULT_LOCATIONS:
         elev = fetch_elevation_m(loc["lat"], loc["lon"])
-        records.append({
-            "id": loc["id"],
-            "name": loc["name"],
-            "lat": loc["lat"],
-            "lon": loc["lon"],
-            "district": loc["district"],
-            "elevation_m": elev,
-            "type": loc["type"],
-        })
+        records.append(
+            {
+                "id": loc["id"],
+                "name": loc["name"],
+                "lat": loc["lat"],
+                "lon": loc["lon"],
+                "district": loc["district"],
+                "elevation_m": elev,
+                "type": loc["type"],
+            }
+        )
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(records, indent=2), encoding="utf-8")

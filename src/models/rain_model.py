@@ -74,18 +74,22 @@ def train_and_evaluate_rain_models() -> pd.DataFrame:
 
     # Persistence baseline: tomorrow = today >= 2.5 mm
     pers_pred = (test_df["PRECTOTCORR"].to_numpy(dtype=float) >= RAIN_THRESHOLD_MM).astype(int)
-    rows.append({
-        "model": "Persistence",
-        "accuracy": round(float(accuracy_score(y_test, pers_pred)), 4),
-        "f1": round(float(f1_score(y_test, pers_pred, zero_division=0)), 4),
-        "roc_auc": round(float(roc_auc_score(y_test, pers_pred)), 4),
-    })
+    rows.append(
+        {
+            "model": "Persistence",
+            "accuracy": round(float(accuracy_score(y_test, pers_pred)), 4),
+            "f1": round(float(f1_score(y_test, pers_pred, zero_division=0)), 4),
+            "roc_auc": round(float(roc_auc_score(y_test, pers_pred)), 4),
+        }
+    )
 
     models: dict[str, Any] = {
-        "LogisticRegression": Pipeline([
-            ("scaler", StandardScaler()),
-            ("clf", LogisticRegression(max_iter=1000, random_state=config.SEED)),
-        ]),
+        "LogisticRegression": Pipeline(
+            [
+                ("scaler", StandardScaler()),
+                ("clf", LogisticRegression(max_iter=1000, random_state=config.SEED)),
+            ]
+        ),
         "RandomForest": RandomForestClassifier(
             n_estimators=150, max_depth=12, random_state=config.SEED, n_jobs=1
         ),
@@ -109,12 +113,14 @@ def train_and_evaluate_rain_models() -> pd.DataFrame:
         probs = clf.predict_proba(X_test)[:, 1]
         preds = (probs >= 0.5).astype(int)
         auc = float(roc_auc_score(y_test, probs))
-        rows.append({
-            "model": name,
-            "accuracy": round(float(accuracy_score(y_test, preds)), 4),
-            "f1": round(float(f1_score(y_test, preds, zero_division=0)), 4),
-            "roc_auc": round(auc, 4),
-        })
+        rows.append(
+            {
+                "model": name,
+                "accuracy": round(float(accuracy_score(y_test, preds)), 4),
+                "f1": round(float(f1_score(y_test, preds, zero_division=0)), 4),
+                "roc_auc": round(auc, 4),
+            }
+        )
         if auc > best_auc:
             best_auc = auc
             best_name = name

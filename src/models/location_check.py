@@ -28,7 +28,9 @@ def run_location_plausibility_check() -> pd.DataFrame:
 
         monthly_temp = nasa_df.groupby("month")["T2M"].mean()
         monthly_hum = nasa_df.groupby("month")["RH2M"].mean()
-        monthly_rain = nasa_df.groupby(["year", "month"])["PRECTOTCORR"].sum().groupby("month").mean()
+        monthly_rain = (
+            nasa_df.groupby(["year", "month"])["PRECTOTCORR"].sum().groupby("month").mean()
+        )
 
         # Coarse NASA grid cell mean elevation (~500 m for hill grids; own elevation for plain)
         z_grid = loc["elevation_m"] if loc["type"] == "plain" else 500.0
@@ -56,29 +58,33 @@ def run_location_plausibility_check() -> pd.DataFrame:
                 },
                 top_k=3,
             )
-            rows.append({
-                "location_id": loc["id"],
-                "location_name": loc["name"],
-                "elevation_m": loc["elevation_m"],
-                "month": m,
-                "temp_raw_c": round(t_raw, 2),
-                "temp_corrected_c": round(t_corr, 2),
-                "humidity_pct": round(hum, 1),
-                "monthly_rain_mm": round(rain_m, 1),
-                "top1_crop": recs[0]["crop"],
-                "top1_prob": recs[0]["probability"],
-                "top2_crop": recs[1]["crop"],
-                "top2_prob": recs[1]["probability"],
-                "top3_crop": recs[2]["crop"],
-                "top3_prob": recs[2]["probability"],
-            })
+            rows.append(
+                {
+                    "location_id": loc["id"],
+                    "location_name": loc["name"],
+                    "elevation_m": loc["elevation_m"],
+                    "month": m,
+                    "temp_raw_c": round(t_raw, 2),
+                    "temp_corrected_c": round(t_corr, 2),
+                    "humidity_pct": round(hum, 1),
+                    "monthly_rain_mm": round(rain_m, 1),
+                    "top1_crop": recs[0]["crop"],
+                    "top1_prob": recs[0]["probability"],
+                    "top2_crop": recs[1]["crop"],
+                    "top2_prob": recs[1]["probability"],
+                    "top3_crop": recs[2]["crop"],
+                    "top3_prob": recs[2]["probability"],
+                }
+            )
 
     out_df = pd.DataFrame(rows)
     out_csv = config.RESULTS_DIR / "location_crops.csv"
     out_df.to_csv(out_csv, index=False)
     print(f"Saved {out_csv} ({len(out_df)} location-months)")
     # Print summary of most frequent top-1 crop per location
-    summary = out_df.groupby(["location_name", "elevation_m"])["top1_crop"].agg(lambda s: s.value_counts().index[0])
+    summary = out_df.groupby(["location_name", "elevation_m"])["top1_crop"].agg(
+        lambda s: s.value_counts().index[0]
+    )
     print(summary.to_string())
     return out_df
 

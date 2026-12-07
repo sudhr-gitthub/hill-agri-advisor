@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -28,7 +29,9 @@ def run_terrain_effect_study(n_plots: int = 200) -> pd.DataFrame:
         k_val = float(rng.uniform(30.0, 90.0))
         moist = float(rng.uniform(35.0, 55.0))
 
-        fert = fertilizer_advice("potato", N=n_val, P=p_val, K=k_val, slope_class=s_class, forecast=5.0)
+        fert = fertilizer_advice(
+            "potato", N=n_val, P=p_val, K=k_val, slope_class=s_class, forecast=5.0
+        )
         irrig = irrigation_advice(
             moisture=moist,
             forecast={"rain_24h_mm": 0.0, "rain_72h_mm": 0.0, "et0_mm": 4.0},
@@ -39,17 +42,21 @@ def run_terrain_effect_study(n_plots: int = 200) -> pd.DataFrame:
         )
         erosion = compute_erosion_risk(max_rain_mm_day=20.0, slope_deg=float(s_deg))
 
-        rows.append({
-            "plot_id": i,
-            "slope_deg": round(float(s_deg), 2),
-            "slope_class": s_class,
-            "total_fert_kg_ha": round(fert["dose_N_kg_ha"] + fert["dose_P2O5_kg_ha"] + fert["dose_K2O_kg_ha"], 1),
-            "fert_splits": fert["split_applications"],
-            "irrigation_min": irrig["minutes"],
-            "irrigation_bursts": irrig["bursts"],
-            "erosion_index": erosion["erosion_index"],
-            "erosion_band": erosion["band"],
-        })
+        rows.append(
+            {
+                "plot_id": i,
+                "slope_deg": round(float(s_deg), 2),
+                "slope_class": s_class,
+                "total_fert_kg_ha": round(
+                    fert["dose_N_kg_ha"] + fert["dose_P2O5_kg_ha"] + fert["dose_K2O_kg_ha"], 1
+                ),
+                "fert_splits": fert["split_applications"],
+                "irrigation_min": irrig["minutes"],
+                "irrigation_bursts": irrig["bursts"],
+                "erosion_index": erosion["erosion_index"],
+                "erosion_band": erosion["band"],
+            }
+        )
 
     df = pd.DataFrame(rows)
     out_csv = config.RESULTS_DIR / "terrain_effect.csv"
@@ -79,7 +86,12 @@ def run_terrain_effect_study(n_plots: int = 200) -> pd.DataFrame:
     plt.close(fig)
 
     print(f"Saved {out_csv} and {fig_path}")
-    print(df.groupby("slope_class")[["total_fert_kg_ha", "irrigation_min", "erosion_index"]].mean().round(2).to_string())
+    print(
+        df.groupby("slope_class")[["total_fert_kg_ha", "irrigation_min", "erosion_index"]]
+        .mean()
+        .round(2)
+        .to_string()
+    )
     return df
 
 

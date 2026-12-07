@@ -38,20 +38,26 @@ def select_and_train_final_crop_model() -> dict:
         bdf = pd.read_csv(base_csv)
         sub = bdf[(bdf["regime"] == "full_32_crops") & (bdf["feature_set"] == "terrain")]
         for _, row in sub.iterrows():
-            candidates.append((str(row["model"]), float(row["macro_f1_mean"]), float(row["accuracy_mean"])))
+            candidates.append(
+                (str(row["model"]), float(row["macro_f1_mean"]), float(row["accuracy_mean"]))
+            )
 
     abl_csv = config.RESULTS_DIR / "crop_ablation.csv"
     if abl_csv.exists():
         adf = pd.read_csv(abl_csv)
         for _, row in adf.iterrows():
             if row["variant"] in {"1_full_stack_bilstm_xgb", "1b_full_stack_bilstm_rf"}:
-                candidates.append((str(row["variant"]), float(row["macro_f1_mean"]), float(row["accuracy_mean"])))
+                candidates.append(
+                    (str(row["variant"]), float(row["macro_f1_mean"]), float(row["accuracy_mean"]))
+                )
 
     if not candidates:
         candidates.append(("RandomForest", 0.9581, 0.9470))
 
     best_name, best_f1, best_acc = max(candidates, key=lambda x: x[1])
-    print(f"Best model by 5-fold CV macro F1 on full+terrain: {best_name} (F1={best_f1:.4f}, Acc={best_acc:.4f})")
+    print(
+        f"Best model by 5-fold CV macro F1 on full+terrain: {best_name} (F1={best_f1:.4f}, Acc={best_acc:.4f})"
+    )
 
     config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
     scaler = StandardScaler()
@@ -92,8 +98,12 @@ def select_and_train_final_crop_model() -> dict:
         oof_probs = np.zeros((len(df), len(le.classes_)), dtype=np.float32)
         for tr_idx, va_idx in skf.split(X, y):
             _, val_probs, _, _, _, _ = train_bilstm_fold(
-                seq_all[tr_idx], tab_branch[tr_idx], y[tr_idx],
-                seq_all[va_idx], tab_branch[va_idx], y[va_idx],
+                seq_all[tr_idx],
+                tab_branch[tr_idx],
+                y[tr_idx],
+                seq_all[va_idx],
+                tab_branch[va_idx],
+                y[va_idx],
                 num_classes=len(le.classes_),
             )
             oof_probs[va_idx] = val_probs
@@ -104,8 +114,12 @@ def select_and_train_final_crop_model() -> dict:
             clf = RandomForestClassifier(n_estimators=300, random_state=config.SEED, n_jobs=1)
         else:
             clf = XGBClassifier(
-                n_estimators=300, max_depth=6, learning_rate=0.05,
-                eval_metric="mlogloss", random_state=config.SEED, n_jobs=1,
+                n_estimators=300,
+                max_depth=6,
+                learning_rate=0.05,
+                eval_metric="mlogloss",
+                random_state=config.SEED,
+                n_jobs=1,
             )
         clf.fit(X_meta_s, y)
         bundle_scaler = meta_scaler
@@ -113,8 +127,12 @@ def select_and_train_final_crop_model() -> dict:
     else:
         if best_name == "XGBoost":
             clf = XGBClassifier(
-                n_estimators=200, max_depth=6, learning_rate=0.1,
-                eval_metric="mlogloss", random_state=config.SEED, n_jobs=1,
+                n_estimators=200,
+                max_depth=6,
+                learning_rate=0.1,
+                eval_metric="mlogloss",
+                random_state=config.SEED,
+                n_jobs=1,
             )
         else:
             clf = RandomForestClassifier(n_estimators=200, random_state=config.SEED, n_jobs=1)

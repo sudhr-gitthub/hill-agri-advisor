@@ -21,7 +21,9 @@ DAILY_FIELDS = [
 ]
 
 
-def _fetch_with_retries(url: str, params: dict[str, Any], retries: int = 2, timeout: int = 10) -> dict:
+def _fetch_with_retries(
+    url: str, params: dict[str, Any], retries: int = 2, timeout: int = 10
+) -> dict:
     last_exc: Exception | None = None
     for _ in range(retries + 1):
         try:
@@ -70,16 +72,18 @@ def get_7day_forecast(
         for i, d_str in enumerate(dates):
             tmax = float(daily["temperature_2m_max"][i])
             tmin = float(daily["temperature_2m_min"][i])
-            days.append({
-                "date": d_str,
-                "tmax_c": tmax,
-                "tmin_c": tmin,
-                "tmean_c": round(0.5 * (tmax + tmin), 2),
-                "precip_mm": float(daily["precipitation_sum"][i] or 0.0),
-                "precip_prob_pct": float(daily["precipitation_probability_max"][i] or 0.0),
-                "et0_mm": float(daily["et0_fao_evapotranspiration"][i] or 3.0),
-                "humidity_pct": float(daily["relative_humidity_2m_mean"][i] or 70.0),
-            })
+            days.append(
+                {
+                    "date": d_str,
+                    "tmax_c": tmax,
+                    "tmin_c": tmin,
+                    "tmean_c": round(0.5 * (tmax + tmin), 2),
+                    "precip_mm": float(daily["precipitation_sum"][i] or 0.0),
+                    "precip_prob_pct": float(daily["precipitation_probability_max"][i] or 0.0),
+                    "et0_mm": float(daily["et0_fao_evapotranspiration"][i] or 3.0),
+                    "humidity_pct": float(daily["relative_humidity_2m_mean"][i] or 70.0),
+                }
+            )
         result = {
             "location_id": loc_key,
             "elevation_used_m": data.get("elevation", elevation_m),

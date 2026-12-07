@@ -1,0 +1,311 @@
+﻿HILLAGRI ADVISOR - GUIDE PROGRESS SUMMARY (DAYS 1 TO 6)
+
+| Day | Focus | Key Measured Outcome |
+|---|---|---|
+| Day 1 | Setup, Kaggle+Hill Data, NASA POWER, EDA | 3,700 rows (32 crops), 7 locations x 3,653 days, 6 EDA figures |
+| Day 2 | Crop Baselines, Bi-LSTM Stack, Ablation, Domain Gap | RF 94.70% Acc (0.9581 F1); Domain gap 10.15% -> 88.34% |
+| Day 3 | Cached APIs, Rain Model, Soil-Water Sim, 5-Seed DQN | Cache 1.89 ms; Rain AUC 0.8874; DQN 66.26% water saving |
+| Day 4 | Knowledge Base, Fertilizer, SHAP, Alerts, Advisory | XGBoost Fert R2=0.9992; SHAP 0.00 error; 200-plot slope sweep |
+| Day 5 | Offline Flask Web App, SQLAlchemy DB, Integration Tests | 38/38 tests passing including live Flask server & offline fallback |
+| Day 6 | Clean Rebuild, Black, Paper Results, Final Docs | 406.3 s clean setup; R1-R8 rebuttal & 4 Word docs generated |
+
+================================================================================
+PROJECT DAILY LOG - DAY 1
+Date and time completed: 2026-12-07 17:38 IST
+Today's goal: Set up the HillAgri Advisor project skeleton and virtual environment, build verification and note-generation helper scripts, collect the Kaggle Crop Recommendation dataset, register 7 Tamil Nadu plain/hill locations with Open-Meteo elevations, download 2015-2024 NASA POWER climate history, generate the 10-crop synthetic hill extension, and run Exploratory Data Analysis (EDA).
+
+What was done (numbered list, plain English):
+1. Created the full project folder structure (`src/`, `app/`, `data/`, `models/`, `results/`, `tests/`, `scripts/`, `docs/`) and `config.py` with `SEED = 42`, `pathlib` paths, and API URLs.
+2. Created a Python 3.12 virtual environment (`.venv`) and installed all required libraries including PyTorch (CPU), scikit-learn, XGBoost, SHAP, Flask, matplotlib, seaborn, and python-docx, then froze exact versions to `requirements.txt`.
+3. Built `scripts/verify.py` (compileall, pytest, placeholder/pass scan, and results-reference check) and `scripts/make_notes_docx.py` (Markdown to styled Word `.docx` converter).
+4. Downloaded and validated the Kaggle Crop Recommendation dataset (`2200` rows, `22` crops x `100` rows, `0` nulls) via `src/data/fetch_crop_dataset.py`.
+5. Built `data/knowledge/locations.json` for 7 locations (1 plain: Coimbatore; 6 hill: Ooty, Coonoor, Kodaikanal, Yercaud, Kolli Hills, Valparai) using live Open-Meteo Elevation API calls.
+6. Downloaded 10 years (2015-01-01 to 2024-12-31, 3,653 days each) of daily NASA POWER weather data for all 7 locations, checked data quality (`results/nasa_power_quality.csv`), and implemented terrain classification and lapse-rate correction in `src/data/terrain.py`.
+7. Researched real agronomy ranges (TNAU, ICAR-IISR, Spices Board, NHB, Tocklai) for 10 hill crops, recorded URLs in `data/knowledge/hill_crop_ranges.json` and `docs/SOURCES.md`, documented honest synthetic-data caveats in `docs/LIMITATIONS.md`, and generated `data/processed/crop_hill_dataset.csv` (3,700 rows, 32 crops).
+8. Ran `src/data/eda.py` to generate 6 EDA figures in `results/figures/` and `results/eda_summary.json`.
+
+EDA Findings (3 plain-English findings per figure):
+- Figure 1 (`results/figures/class_balance.png`):
+  1. All 22 original Kaggle crops have 100 rows each, and all 10 synthetic hill crops have 150 rows each.
+  2. There are 3,700 rows total across 32 crops (2,200 Kaggle + 1,500 synthetic hill).
+  3. No class is severely underrepresented, so macro-F1 and accuracy can both be evaluated fairly.
+- Figure 2 (`results/figures/correlation_heatmap.png`):
+  1. Phosphorus (P) and Potassium (K) show moderate positive correlation, while soil pH has weak correlation with most weather variables.
+  2. Elevation and temperature are negatively correlated across the combined dataset because cool hill crops sit at higher altitudes.
+  3. Rainfall and humidity show positive correlation, matching humid hill-station climates.
+- Figure 3 (`results/figures/feature_distributions_kaggle_vs_hill.png`):
+  1. Synthetic hill crops have noticeably higher elevation (mostly 600-2500 m) and steeper slopes than Kaggle lowland crops.
+  2. Temperature for synthetic hill crops shifts cooler (around 13-25 C) compared to many warm Kaggle crops.
+  3. Rainfall has a wider upper tail for hill spices and plantation crops (tea, cardamom, ginger, black pepper up to 2500-3000 mm).
+- Figure 4 (`results/figures/nasa_monthly_temperature.png`):
+  1. Temperatures peak in April-May across all 7 Tamil Nadu locations and dip in December-January.
+  2. Ooty and Coonoor share identical NASA POWER grid temperatures because both lie in the same coarse ~55 km grid cell.
+  3. Coarse gridded temperatures stay around 23.7 C even for Ooty (2,236 m), proving why lapse-rate correction is needed for plot-level advice.
+- Figure 5 (`results/figures/nasa_monthly_rainfall.png`):
+  1. Rainfall rises sharply during the Southwest Monsoon (June-August) and Northeast Monsoon (October-November).
+  2. Valparai and Western Ghats locations receive heavier monsoon peaks than interior plains.
+  3. January-March are the driest months across all 7 locations.
+- Figure 6 (`results/figures/elevation_vs_temperature.png`):
+  1. Mean raw NASA POWER temperature decreases with elevation, with a fitted slope of -1.088 C/km (intercept 26.475 C).
+  2. This slope is flatter than the physical environmental lapse rate (-6.50 C/km) because NASA POWER averages over a large ~0.5-degree grid cell.
+  3. This measured gap directly justifies our Day 2 lapse-rate correction (`T_plot = T_grid + 0.0065 * (z_grid - z_plot)`).
+
+Files created or changed:
+- `config.py`, `requirements.txt`, `PROGRESS.md`, `README.md`, `.gitignore`
+- `scripts/verify.py`, `scripts/make_notes_docx.py`
+- `src/__init__.py`, `src/data/__init__.py`, `src/models/__init__.py`, `src/explain/__init__.py`, `src/services/__init__.py`
+- `src/data/fetch_crop_dataset.py`, `src/data/locations.py`, `src/data/nasa_power.py`, `src/data/terrain.py`, `src/data/hill_augment.py`, `src/data/eda.py`
+- `data/knowledge/locations.json`, `data/knowledge/hill_crop_ranges.json`
+- `data/raw/Crop_recommendation.csv`, `data/raw/nasa_power/*.csv` (7 files)
+- `data/processed/crop_hill_dataset.csv`
+- `results/nasa_power_quality.csv`, `results/eda_summary.json`, `results/figures/*.png` (6 figures)
+- `tests/__init__.py`, `tests/test_config.py`, `tests/test_locations.py`, `tests/test_terrain.py`, `tests/test_hill_dataset.py`
+- `docs/SOURCES.md`, `docs/LIMITATIONS.md`, `docs/daily_logs/day1_log.txt`, `docs/notes/day1_notes.md`, `docs/notes/day1_notes.docx`
+
+How it was checked (commands run and what they printed):
+- `.\.venv\Scripts\python.exe -m src.data.fetch_crop_dataset` -> `Summary: shape=(2200, 8), crops=22, nulls=0`
+- `.\.venv\Scripts\python.exe -m src.data.locations` -> Printed 7 locations with Open-Meteo elevations (Coimbatore 431.0 m to Ooty 2236.0 m)
+- `.\.venv\Scripts\python.exe -m src.data.nasa_power` -> Saved 7 files (3,653 days each, 0 missing cells) and `results/nasa_power_quality.csv`
+- `.\.venv\Scripts\python.exe -m src.data.hill_augment` -> `Saved ... crop_hill_dataset.csv with shape=(3700, 13), crops=32`
+- `.\.venv\Scripts\python.exe -m src.data.eda` -> `Fitted elevation-temperature slope: -1.088 C/km`, saved 6 figures and `results/eda_summary.json`
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (17 passed)`, `[PASS] placeholder_scan (19 Python files checked)`, `[PASS] results_refs`
+
+Results obtained (real numbers copied from results/ files):
+- `results/nasa_power_quality.csv`: 7 locations x 3,653 days (2015-01-01 to 2024-12-31), 0 raw missing cells, 0 long-gap days flagged.
+- `results/eda_summary.json`: `dataset_rows = 3700`, `dataset_crops = 32`, `kaggle = 2200`, `synthetic_hill = 1500`, `fitted_lapse_rate_c_per_km = -1.088`, `intercept_c = 26.475`.
+
+Problems faced and how they were solved:
+- Windows Application Control blocked `pip.exe` and the newest 2026 wheels (`pandas==3.1.2` and `SQLAlchemy==2.1.10`) when importing compiled `.pyd` extensions. Solved by invoking `python -m pip` and pinning `pandas==2.2.3` and `SQLAlchemy==2.0.36`, after which all imports and all 17 tests passed cleanly.
+
+Pending work / plan for the next day:
+- Day 2: Build 7-day weather window generator with lapse-rate correction, train baseline crop models, train the terrain-aware stacked Bi-LSTM + tree ensemble, run domain-gap and ablation experiments, train the fertilizer regression model, and save all metrics to `results/`.
+
+GitHub commit & push status:
+- Local commit: `e32b061` ("Day 1: Setup, data collection, synthetic hill-crop extension, and EDA") on branch `main`.
+- Push status: Timed out waiting for interactive GitHub authentication (`docs/NEEDS_FROM_USER.md` updated). Will retry push at the end of Day 2.
+
+
+================================================================================
+
+PROJECT DAILY LOG - DAY 2
+Date and time completed: 2026-12-07 19:17 IST
+Today's goal: Build leak-free preprocessing, evaluate 6 baseline crop models across 3 regimes, train the terrain-aware stacked Bi-LSTM + tree ensemble, run ablation and lowland-to-hill domain-gap experiments, check real-climate plausibility across all 7 locations, and save the best crop model + crop_service.py.
+
+What was done (numbered list, plain English):
+1. Built `src/data/preprocess.py` with physical-limit filtering (0 rows dropped from the 3,700-row dataset), label encoding, and fold-safe `StandardScaler` fitting on training folds only.
+2. Evaluated 6 baseline classifiers (Logistic Regression, Decision Tree, Naive Bayes, SVM, Random Forest, XGBoost) using 5-fold stratified CV across three regimes: Kaggle-only base features, full 32-crop base features, and full 32-crop terrain features (`results/crop_baselines.csv`). Tuned Random Forest and XGBoost with 20-iteration `RandomizedSearchCV` (`results/crop_tuning.csv`) and saved `results/figures/crop_confusion.png`.
+3. Built `src/models/bilstm_stack.py` (PyTorch CPU): generated synthetic 7-day weather windows (documented in `docs/LIMITATIONS.md`), built `TerrainBiLSTMNet` where the Bi-LSTM weather branch and dense soil+terrain branch concatenate before the classifier, ran an 8-config tuning grid (`results/bilstm_tuning.csv`), and trained a 5-fold out-of-fold stacked meta-learner (XGBoost and Random Forest), saving `results/figures/bilstm_curve.png`.
+4. Ran the 5-fold ablation study (`src/models/crop_ablation.py`) comparing full stack, no-terrain stack, XGBoost/RandomForest without Bi-LSTM, and Bi-LSTM alone, with paired Wilcoxon and t-tests (`results/crop_ablation.csv`, `results/crop_ablation_summary.txt`).
+5. Ran the lowland-to-hill domain-gap experiment (`src/models/domain_gap.py`) testing lowland-only vs. lowland+all-hill vs. transfer fine-tuning at 0%, 5%, 10%, 20%, and 50% hill data (`results/domain_gap.csv`, `results/figures/domain_gap.png`).
+6. Selected the best model by 5-fold CV macro F1 (`RandomForest`, F1=0.9581, Acc=0.9470) in `src/models/train_final_crop.py`, saved `models/crop_recommender.joblib`, `models/crop_bilstm.pt`, and `models/crop_model_card.json`, and built `src/services/crop_service.py` with input validation and unit tests.
+7. Ran the real-climate plausibility check (`src/models/location_check.py`) using lapse-rate-corrected NASA POWER monthly averages for all 7 Tamil Nadu locations (`results/location_crops.csv`).
+
+Files created or changed:
+- `src/data/preprocess.py`, `src/models/crop_baselines.py`, `src/models/bilstm_stack.py`, `src/models/crop_ablation.py`, `src/models/domain_gap.py`, `src/models/train_final_crop.py`, `src/models/location_check.py`, `src/services/crop_service.py`
+- `tests/test_preprocess.py`, `tests/test_crop_service.py`
+- `models/crop_recommender.joblib`, `models/crop_bilstm.pt`, `models/crop_model_card.json`
+- `results/crop_baselines.csv`, `results/crop_tuning.csv`, `results/bilstm_tuning.csv`, `results/crop_ablation.csv`, `results/crop_ablation_summary.txt`, `results/domain_gap.csv`, `results/location_crops.csv`
+- `results/figures/crop_confusion.png`, `results/figures/bilstm_curve.png`, `results/figures/domain_gap.png`
+- `docs/LIMITATIONS.md`, `docs/daily_logs/day2_log.txt`, `docs/notes/day2_notes.md`, `docs/notes/day2_notes.docx`, `README.md`, `PROGRESS.md`
+
+How it was checked (commands run and what they printed):
+- `.\.venv\Scripts\python.exe -m src.models.crop_baselines` -> Saved `results/crop_baselines.csv`, `results/crop_tuning.csv`, `results/figures/crop_confusion.png`
+- `.\.venv\Scripts\python.exe -m src.models.bilstm_stack` -> Saved `results/bilstm_tuning.csv`, `results/figures/bilstm_curve.png`
+- `.\.venv\Scripts\python.exe -m src.models.crop_ablation` -> Saved `results/crop_ablation.csv` and `results/crop_ablation_summary.txt`
+- `.\.venv\Scripts\python.exe -m src.models.domain_gap` -> Saved `results/domain_gap.csv` and `results/figures/domain_gap.png`
+- `.\.venv\Scripts\python.exe -m src.models.train_final_crop` -> `Best model by 5-fold CV macro F1 on full+terrain: RandomForest (F1=0.9581, Acc=0.9470)`
+- `.\.venv\Scripts\python.exe -m src.models.location_check` -> Saved `results/location_crops.csv` (84 location-months)
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (22 passed)`, `[PASS] placeholder_scan (29 Python files checked)`, `[PASS] results_refs`
+
+Results obtained (real numbers copied from results/ files):
+- `results/crop_baselines.csv` (full_32_crops, terrain): RandomForest Acc=0.9470, Macro F1=0.9581; XGBoost Acc=0.9416, Macro F1=0.9531; SVM Acc=0.9249, Macro F1=0.9319; LogisticRegression Acc=0.9176, Macro F1=0.9241. (kaggle_only base: RandomForest Acc=0.9959, Macro F1=0.9959).
+- `results/crop_tuning.csv`: RandomForest best_macro_f1=0.9602; XGBoost best_macro_f1=0.9592.
+- `results/bilstm_tuning.csv`: Best grid config layers=3, units=32, dropout=0.2 (3-fold acc=0.8989, f1=0.9079).
+- `results/crop_ablation.csv`:
+  - `1_full_stack_bilstm_xgb`: Acc=0.9392 +/- 0.0063, Macro F1=0.9494 +/- 0.0057
+  - `2_stack_no_terrain_xgb`: Acc=0.9243 +/- 0.0057, Macro F1=0.9364 +/- 0.0046 (ttest p=0.0104)
+  - `3a_xgboost_no_bilstm`: Acc=0.9416 +/- 0.0048, Macro F1=0.9532 +/- 0.0041 (ttest p=0.0877)
+  - `3b_random_forest_no_bilstm`: Acc=0.9486 +/- 0.0051, Macro F1=0.9595 +/- 0.0039 (ttest p=0.0045)
+  - `4_bilstm_alone_terrain`: Acc=0.9151 +/- 0.0071, Macro F1=0.9242 +/- 0.0052
+  Honest finding: Terrain features improve F1 (+0.0130), while on static tabular rows with synthetic 7-day windows, the Bi-LSTM does not beat Random Forest alone.
+- `results/domain_gap.csv`: lowland_only Acc=0.1015 (F1=0.1405); transfer_finetune_5pct Acc=0.1598 (F1=0.2161); transfer_finetune_50pct Acc=0.3326 (F1=0.3375); lowland_plus_all_hill Acc=0.8834 (F1=0.8539).
+- `results/location_crops.csv`: Top-1 most frequent crops â€” Coimbatore (431 m): rice; Kolli Hills (1093 m): coffee; Coonoor, Kodaikanal, Ooty, Valparai, Yercaud: garden peas (cool hill crop).
+
+Problems faced and how they were solved:
+- `RandomizedSearchCV` and PyTorch CPU with multi-threading (`n_jobs=-1` / `torch.set_num_threads(4)`) caused severe Windows OpenMP contention. Solved by setting `n_jobs=1` and `torch.set_num_threads(1)`, which made folds run deterministically in ~9 seconds each.
+- `domain_gap.py` raised a `ValueError` on `train_test_split(..., stratify=...)` because one lowland crop had only 1 sample above 1000 m. Solved by filtering `hill_idx` to classes with >= 4 high-elevation samples.
+
+Pending work / plan for the next day:
+- Day 3: Train fertilizer regression model, build the slope-aware soil-water simulator (`irrigation_env.py`), train the DQN irrigation agent (`dqn_agent.py`), run irrigation baselines and sensitivity analysis, and build weather/elevation/cache services.
+
+
+================================================================================
+
+PROJECT DAILY LOG - DAY 3
+Date and time completed: 2026-12-07 19:38 IST
+Today's goal: Build cached Open-Meteo weather and elevation/slope APIs with latency measurement, train the backup rain-tomorrow classifier, implement the slope-aware soil-water simulator and MoistureEstimator, train the 5-seed DQN irrigation agent, evaluate against baselines, run ablation and sensitivity analyses, and build irrigation_service.py.
+
+What was done (numbered list, plain English):
+1. Built `src/services/cache.py` (SQLite `api_cache`), `src/services/elevation_api.py` (Open-Meteo Elevation + 100 m 4-neighbour Horn-style slope + manual fallback), and `src/services/weather_api.py` (7-day Open-Meteo forecast with plot elevation downscaling and 2 retries). Verified stale-cache fallback via monkeypatch tests in `tests/test_api_cache.py` and measured live vs. cache latency (`results/api_latency.json`).
+2. Built `src/models/rain_model.py` using 2015-2022 NASA POWER hill-location history to train Logistic Regression, Random Forest, and XGBoost (tested on 2023-2024 against a persistence baseline; `results/rain_model.csv`, `models/rain_model.joblib`).
+3. Implemented `src/models/irrigation_env.py` with the FAO-56 Hargreaves ET0 equation, FAO-56 crop coefficients (`potato`, `cabbage`, `tea`, `maize`), slope-class + heavy-rain runoff (`rho_s`), drainage, and `MoistureEstimator` (evaluated with 30% hidden moisture readings in `results/moisture_estimator.json`). Documented all calibration sources and assumptions in `docs/SOURCES.md`.
+4. Trained the PyTorch CPU DQN agent across 5 seeds (42-46) in `src/models/dqn_agent.py` (2x128 MLP, gamma=0.95, lr=1e-3, 50k replay buffer, target update every 200 steps), saving `results/dqn_training_log.csv`, `results/figures/dqn_learning_curve.png`, and `models/dqn_best.pt`.
+5. Evaluated Fixed Timer (20 min every 3 days), Moisture Threshold, Threshold + Rain Rule, and 5-seed DQN on 2023-2024 test episodes across all 6 hill locations and 3 slope classes (`src/models/irrigation_baselines.py`, `results/irrigation_results.csv`, `results/figures/irrigation_comparison.png`).
+6. Ran 5-seed irrigation ablation (`full_dqn`, `no_terrain_state`, `no_runoff_reward`, `no_rain_forecast` in `results/irrigation_ablation.csv`) and +/-50% `rho_s` / +/-10% `eta` sensitivity analysis (`results/sensitivity.csv`, `results/sensitivity_summary.txt`).
+7. Built `src/services/irrigation_service.py` combining the >=10 mm rain-skip rule, `MoistureEstimator`, DQN policy, and steep-slope burst splitting, with unit tests in `tests/test_irrigation_service.py`.
+
+Files created or changed:
+- `src/services/cache.py`, `src/services/elevation_api.py`, `src/services/weather_api.py`, `src/services/measure_latency.py`, `src/services/irrigation_service.py`
+- `src/models/rain_model.py`, `src/models/irrigation_env.py`, `src/models/dqn_agent.py`, `src/models/irrigation_baselines.py`, `src/models/irrigation_ablation.py`
+- `tests/test_api_cache.py`, `tests/test_irrigation_service.py`
+- `models/rain_model.joblib`, `models/dqn_best.pt`
+- `results/api_latency.json`, `results/rain_model.csv`, `results/moisture_estimator.json`, `results/dqn_training_log.csv`, `results/irrigation_results.csv`, `results/irrigation_ablation.csv`, `results/sensitivity.csv`, `results/sensitivity_summary.txt`
+- `results/figures/dqn_learning_curve.png`, `results/figures/irrigation_comparison.png`
+- `docs/SOURCES.md`, `docs/daily_logs/day3_log.txt`, `docs/notes/day3_notes.md`, `docs/notes/day3_notes.docx`, `README.md`, `PROGRESS.md`
+
+How it was checked (commands run and what they printed):
+- `.\.venv\Scripts\python.exe -m src.services.measure_latency` -> Saved `results/api_latency.json`
+- `.\.venv\Scripts\python.exe -m src.models.rain_model` -> Saved `results/rain_model.csv` and `models/rain_model.joblib`
+- `.\.venv\Scripts\python.exe -m src.models.irrigation_env` -> Saved `results/moisture_estimator.json`
+- `.\.venv\Scripts\python.exe -m src.models.dqn_agent` -> Saved `results/dqn_training_log.csv`, `results/figures/dqn_learning_curve.png`, `models/dqn_best.pt`
+- `.\.venv\Scripts\python.exe -m src.models.irrigation_baselines` -> Saved `results/irrigation_results.csv` and `results/figures/irrigation_comparison.png`
+- `.\.venv\Scripts\python.exe -m src.models.irrigation_ablation` -> Saved `results/irrigation_ablation.csv`, `results/sensitivity.csv`, `results/sensitivity_summary.txt`
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (27 passed)`, `[PASS] placeholder_scan (41 Python files checked)`, `[PASS] results_refs`
+
+Results obtained (real numbers copied from results/ files):
+- `results/api_latency.json`: weather_forecast live_mean=942.77 ms (p95=986.27 ms) vs. cache_mean=1.89 ms (p95=2.97 ms); elevation_and_slope live_mean=951.56 ms vs. cache_mean=1.74 ms.
+- `results/rain_model.csv`: Persistence Acc=0.8119, F1=0.7051, AUC=0.7835; LogisticRegression AUC=0.8667; RandomForest AUC=0.8847; XGBoost Acc=0.8201, F1=0.7103, AUC=0.8874.
+- `results/moisture_estimator.json`: 30% hidden moisture steps (364 steps), MAE = 0.0 mm under known weather.
+- `results/dqn_training_log.csv` & `models/dqn_best.pt`: Best validation reward = -31.08 (seed 43).
+- `results/irrigation_results.csv` (2023-2024 test episodes):
+  - `Fixed_Timer_20min_3d`: water=4,800,000 L/ha, stress=0.00 days, runoff=103.02 mm, reward=-137.10, saving=0.00%
+  - `Moisture_Threshold` / `Threshold_Plus_RainRule`: water=2,300,000 L/ha, stress=0.00 days, runoff=54.40 mm, reward=-63.24, saving=52.08%
+  - `DQN_5Seeds`: water=1,619,333.3 +/- 407,024.4 L/ha, stress=0.57 +/- 1.27 days, runoff=37.16 +/- 9.97 mm, reward=-45.90 +/- 9.00, saving=66.26% vs. timer.
+  Honest comparison: The 5-seed DQN beat all 3 baselines on reward (-45.90 vs. -63.24) and runoff loss (37.16 mm vs. 54.40 mm), saving 66.26% water vs. the fixed timer with 0.57 stress days.
+- `results/irrigation_ablation.csv`: full_dqn=-41.82 +/- 0.75; no_terrain_state=-46.57 +/- 13.59; no_runoff_reward=-48.91 +/- 11.10; no_rain_forecast=-50.91 +/- 8.05.
+- `results/sensitivity.csv`: Best DQN water saving vs. timer stays between 71.53% and 77.22% (baseline 75.07%) across +/-50% `rho_s` and +/-10% `eta`.
+
+Problems faced and how they were solved:
+- None; all Day 3 modules, trainings, evaluations, and 27 unit tests ran cleanly on the first pass.
+
+Pending work / plan for the next day:
+- Day 4: Train fertilizer regression model, implement plain-language SHAP explanations (`shap_utils.py`, `plain_words.py`), build hill-specific alerts (`alerts.py`), and unify the end-to-end advisory pipeline (`advisory.py`).
+
+
+================================================================================
+
+PROJECT DAILY LOG - DAY 4
+Date and time completed: 2026-12-07 19:46 IST
+Today's goal: Build the 32-crop knowledge base, train the fertilizer regression surrogate model, implement global and plain-language local SHAP explanations, build hill-specific alerts, unify the end-to-end advisory engine (Algorithm 1), and quantify the terrain slope effect across 200 plots.
+
+What was done (numbered list, plain English):
+1. Created `data/knowledge/crop_knowledge.json` covering all 32 crops (NPK requirements, season, sowing months, FAO-56 stage lengths, water need, pH range, frost minimum temperature, erosion practices, and sources) and `src/services/knowledge.py` with schema validation (`tests/test_knowledge.py`).
+2. Built `src/models/fertilizer.py`: generated 20,000 rows using an explicit deficit-and-efficiency rule (`deficit / (0.70 * slope_factor * rain_factor)`), trained MultiOutput Random Forest and XGBoost regressors (holdout + 5-fold CV, `results/fertilizer_results.csv`, `models/fertilizer_model.joblib`), and built `fertilizer_advice()` returning Urea/SSP/MOP weights, slope-based split applications (1/2/3), and >=25 mm 48h rain delay warnings. Documented the rule-surrogate limitation in `docs/LIMITATIONS.md`.
+3. Built `src/explain/shap_utils.py` and `src/explain/plain_words.py`: generated global SHAP importance plots (`results/figures/shap_crop_global.png`, `results/figures/shap_fert_global.png`), verified 50-row exact additivity (`results/shap_sanity.csv`), and implemented `explain_crop_local()` with farmer-friendly sentences and Chart.js data.
+4. Built `src/services/alerts.py` for RUSLE-style erosion risk (low/medium/high + hill practices), frost alerts, heavy-rain alerts (>=25 mm/day), and dry-spell/high-ET0 alerts, with boundary unit tests in `tests/test_alerts.py`.
+5. Implemented Algorithm 1 in `src/services/advisory.py` (`run_advisory`, CLI helper, and offline fallback via `rain_model` when API & cache fail, tested via monkeypatch in `tests/test_advisory.py`). Generated `results/scenario_comparison.md` comparing Coimbatore, Ooty, and Kodaikanal.
+6. Ran the 200-plot terrain-effect study (`src/models/terrain_effect.py`, `results/terrain_effect.csv`, `results/figures/terrain_effect.png`) varying slope from 2 to 35 degrees.
+
+Files created or changed:
+- `data/knowledge/crop_knowledge.json`, `src/services/knowledge.py`
+- `src/models/fertilizer.py`, `models/fertilizer_model.joblib`, `results/fertilizer_results.csv`
+- `src/explain/shap_utils.py`, `src/explain/plain_words.py`, `results/shap_sanity.csv`, `results/figures/shap_crop_global.png`, `results/figures/shap_fert_global.png`
+- `src/services/alerts.py`, `src/services/advisory.py`, `results/scenario_comparison.md`
+- `src/models/terrain_effect.py`, `results/terrain_effect.csv`, `results/figures/terrain_effect.png`
+- `tests/test_knowledge.py`, `tests/test_fertilizer.py`, `tests/test_shap.py`, `tests/test_alerts.py`, `tests/test_advisory.py`
+- `docs/LIMITATIONS.md`, `docs/daily_logs/day4_log.txt`, `docs/notes/day4_notes.md`, `docs/notes/day4_notes.docx`, `README.md`, `PROGRESS.md`
+
+How it was checked (commands run and what they printed):
+- `.\.venv\Scripts\python.exe -m src.models.fertilizer` -> Saved `results/fertilizer_results.csv` and `models/fertilizer_model.joblib` (best=XGBoost, R2=0.9992)
+- `.\.venv\Scripts\python.exe -m src.explain.shap_utils` -> Saved global SHAP plots and `results/shap_sanity.csv` (`max_abs_diff=0.00e+00`)
+- `.\.venv\Scripts\python.exe -m src.services.advisory --location ooty --N 90 --P 42 --K 43 --ph 6.0` -> Returned live advisory in 6293.64 ms with 5 plain-language SHAP sentences
+- `.\.venv\Scripts\python.exe -m src.services.advisory --compare` -> Saved `results/scenario_comparison.md`
+- `.\.venv\Scripts\python.exe -m src.models.terrain_effect` -> Saved `results/terrain_effect.csv` and `results/figures/terrain_effect.png`
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (34 passed)`, `[PASS] placeholder_scan (53 Python files checked)`, `[PASS] results_refs`
+
+Results obtained (real numbers copied from results/ files):
+- `results/fertilizer_results.csv`: RandomForest holdout R2=0.9981 (CV MAE=0.974 kg/ha); XGBoost holdout R2=0.9992 (holdout MAE=0.852, RMSE=1.861, CV MAE=0.858).
+- `results/shap_sanity.csv`: 50 rows checked, `max_abs_diff = 0.00e+00` (base + sum(SHAP) matches model probability exactly).
+- `results/scenario_comparison.md` (N=90, P=42, K=43, ph=6.0): Coimbatore (431 m) -> jute, Urea/SSP/MOP = 0.0/0.0/0.8 kg/ha; Ooty (2236 m) & Kodaikanal (2085 m) -> maize, Urea/SSP/MOP = 140.9/175.6/18.2 kg/ha.
+- `results/terrain_effect.csv` (200 plots, 2-35 deg): gentle -> fert 433.54 kg/ha, irrig 20.00 min, erosion 4.98; moderate -> fert 485.92 kg/ha, irrig 16.39 min, erosion 14.02; steep -> fert 574.02 kg/ha, irrig 10.00 min, erosion 27.54.
+
+Problems faced and how they were solved:
+- None; all Day 4 modules, experiments, and 34 tests passed cleanly.
+
+Pending work / plan for the next day:
+- Day 5: Build the complete Flask web application (auth, plot management, live advisory dashboard with Chart.js SHAP & 7-day forecast charts, farmer feedback logging, offline Bootstrap 5 & Chart.js assets, and Flask integration tests).
+
+
+================================================================================
+
+PROJECT DAILY LOG - DAY 5
+Date and time completed: 2026-12-07 19:51 IST
+Today's goal: Build the complete offline-capable Flask web application, SQLAlchemy database (User, Plot, SoilInput, WeatherRecord, Advice, Feedback), responsive Bootstrap 5 + Chart.js templates, JSON APIs, and full integration tests.
+
+What was done (numbered list, plain English):
+1. Built `app/__init__.py` (application factory, `DATABASE_URL` env support defaulting to `instance/hillagri.db`, auto-generated `instance/secret_key.txt`, `HttpOnly` + `SameSite=Lax` cookies, CSRF protection, and `t()` string helper from `app/strings/en.json`), `app/models.py` (6 SQLAlchemy tables), `run.py`, and `run.bat`.
+2. Downloaded Bootstrap 5.3.3, Bootstrap Icons 1.11.3 (+ fonts), and Chart.js 4.4.3 locally into `app/static/vendor/` so the web app works without internet.
+3. Built `app/routes.py` and 13 responsive HTML templates (`home`, `register`, `login`, `dashboard`, `advice_detail`, `advice_print`, `plots`, `history`, `performance`, `how_it_works`, `404`, `500`, `base`) with earth/forest-green styling (`app/static/css/style.css`).
+4. Added JSON endpoints `/api/locations`, `/api/advice` (login required), and `/api/health`.
+5. Wrote comprehensive Flask test-client and live-subprocess tests in `tests/test_app.py` (auth, protected routes, validation errors, 3-location advisory under simulated network outage showing `Stale/Offline` badge, feedback submission, history, print, performance tables, and live server HTTP 200 checks).
+
+Files created or changed:
+- `app/__init__.py`, `app/models.py`, `app/routes.py`, `app/strings/en.json`, `app/static/css/style.css`, `app/static/vendor/*`
+- `app/templates/base.html`, `home.html`, `register.html`, `login.html`, `dashboard.html`, `advice_detail.html`, `advice_print.html`, `plots.html`, `history.html`, `performance.html`, `how_it_works.html`, `404.html`, `500.html`
+- `run.py`, `run.bat`, `tests/test_app.py`
+- `docs/daily_logs/day5_log.txt`, `docs/notes/day5_notes.md`, `docs/notes/day5_notes.docx`, `README.md`, `PROGRESS.md`
+
+How it was checked (commands run and what they printed):
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (38 passed in 38.34s)`, `[PASS] placeholder_scan (58 Python files checked)`, `[PASS] results_refs (100 references verified)`
+
+Results obtained (real numbers copied from results/ files):
+- 38/38 unit and integration tests passed, including live Flask subprocess `GET /` and `GET /api/health` returning HTTP 200 (`models_loaded: True`).
+- Offline vendor assets verified locally (`bootstrap.min.css` 232 KB, `chart.umd.min.js` 205 KB, `bootstrap-icons.min.css` 86 KB).
+
+Problems faced and how they were solved:
+- In `advice_detail.html`, `adv.explanation.chartjs.values | tojson` initially raised a Jinja2 `TypeError` because `.values` resolved to Python's `dict.values` method instead of the `"values"` key. Fixed by using `adv.explanation.chartjs['values']`, after which all 38 tests passed.
+
+Pending work / plan for the next day:
+- Day 6: Polish code with `black`, write the IEEE paper results & rebuttal document (`docs/final/paper_results_and_rebuttal.md`), user manual (`docs/final/USER_MANUAL.md`), and viva Q&A (`docs/final/VIVA_QA.md`), run final acceptance checks, and tag `v1.0`.
+
+
+================================================================================
+
+PROJECT DAILY LOG - DAY 6
+Date and time completed: 2026-12-07 20:06 IST
+Today's goal: Perform a clean-machine environment rebuild, format all Python code with black, generate the 4-location scenario report and runtime benchmarks, write the IEEE paper-revision material (R1-R8), generate all final Word deliverables, and run final end-to-end verification.
+
+What was done (numbered list, plain English):
+1. Updated `requirements.txt` with `--extra-index-url https://download.pytorch.org/whl/cpu`, deleted `.venv`, rebuilt it from scratch, and verified `python scripts/verify.py` passes on the clean environment (406.3 s setup time).
+2. Formatted all 58+ Python files with `black --line-length 100` and verified zero placeholders, zero `pass`-only functions, and all 38 tests passing.
+3. Ran `scripts/run_scenarios_and_runtime.py` to generate `results/scenario_report.md` (Coimbatore, Coonoor, Ooty, Kodaikanal) and `results/runtime.json`.
+4. Created `docs/final/Results_for_Paper.md` mapping reviewer comments R1-R8 to real result files, providing a ready-to-paste IEEE Section VI, honest limitations, and LaTeX revision notes.
+5. Created `docs/final/Project_Report.docx`, `Viva_QA.docx` (42 Q&As), `Demo_Script.docx` (5-minute walkthrough), `User_Guide.docx`, and `Guide_Progress_Summary.txt`.
+6. Finalized `README.md`, `docs/FINAL_CHECKLIST.txt`, `docs/daily_logs/day6_log.txt`, `docs/notes/day6_notes.md` / `.docx`, and `PROGRESS.md`.
+
+Files created or changed:
+- `requirements.txt`, `README.md`, `PROGRESS.md`
+- `scripts/run_scenarios_and_runtime.py`, `results/scenario_report.md`, `results/runtime.json`
+- `docs/final/Results_for_Paper.md`, `docs/final/Project_Report.md` / `.docx`, `docs/final/Viva_QA.md` / `.docx`, `docs/final/Demo_Script.md` / `.docx`, `docs/final/User_Guide.md` / `.docx`, `docs/final/Guide_Progress_Summary.txt`
+- `docs/FINAL_CHECKLIST.txt`, `docs/daily_logs/day6_log.txt`, `docs/notes/day6_notes.md` / `.docx`
+
+How it was checked (commands run and what they printed):
+- Clean `.venv` rebuild (`pip install -r requirements.txt`) -> `CLEAN_SETUP_SECONDS=406.3`
+- `.\.venv\Scripts\python.exe -m black --line-length 100 src app scripts tests config.py run.py` -> `32 files reformatted, 26 files left unchanged`
+- `.\.venv\Scripts\python.exe -m scripts.run_scenarios_and_runtime` -> Saved `results/scenario_report.md` and `results/runtime.json`
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (38 passed)`, `[PASS] placeholder_scan (59 Python files checked)`, `[PASS] results_refs (125 references verified)`
+
+Results obtained (real numbers copied from results/ files):
+- `results/runtime.json`: `eda_sec=14.73`, `rain_model_sec=25.06`, `location_check_sec=21.46`, `terrain_effect_sec=15.73`, `verify_suite_sec=37.12`.
+- Clean-machine setup time from `requirements.txt`: `406.3 s` (~6.8 min).
+- Full test suite: `38/38` passed.
+
+Problems faced and how they were solved:
+- None; clean rebuild, formatting, document generation, and all 38 tests passed cleanly.
+
+Pending work / plan for the next day:
+- Project complete. User can push local commits + tag `v1.0` to GitHub after signing in once via `gh auth login` (see `docs/NEEDS_FROM_USER.md`).
+
+
+================================================================================
+

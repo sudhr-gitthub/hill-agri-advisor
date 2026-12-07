@@ -1,0 +1,31 @@
+HILLAGRI ADVISOR — FINAL PROBLEM STATEMENT CHECKLIST
+
+1. Crop recommendation for hilly regions (32 lowland + hill crops, terrain-aware):
+   - Code: src/models/crop_baselines.py, bilstm_stack.py, train_final_crop.py, src/services/crop_service.py
+   - Evidence: results/crop_baselines.csv, results/crop_ablation.csv, results/domain_gap.csv, models/crop_model_card.json
+   - Web UI: /dashboard -> /advice/<id> (Recommended Crop card)
+
+2. Daily irrigation advice (slope-aware DQN + rain-forecast rule + missing moisture estimator):
+   - Code: src/models/irrigation_env.py, dqn_agent.py, irrigation_baselines.py, src/services/irrigation_service.py
+   - Evidence: results/irrigation_results.csv (66.26% water saving vs timer), results/irrigation_ablation.csv, results/sensitivity.csv, results/moisture_estimator.json
+   - Web UI: /dashboard -> /advice/<id> (Today's Irrigation Advice card)
+
+3. Fertilizer dose recommendation (N, P2O5, K2O, Urea/SSP/MOP, slope splits, rain delay):
+   - Code: src/models/fertilizer.py
+   - Evidence: results/fertilizer_results.csv (XGBoost R2=0.9992), results/terrain_effect.csv
+   - Web UI: /dashboard -> /advice/<id> (Fertilizer Dose card)
+
+4. Plain-language SHAP explanations + farmer feedback:
+   - Code: src/explain/shap_utils.py, src/explain/plain_words.py
+   - Evidence: results/shap_sanity.csv (max_abs_diff=0.00), results/figures/shap_crop_global.png
+   - Web UI: /advice/<id> (Why This Crop Chart.js bar chart, sentences, reading guide, Farmer Feedback form)
+
+5. Best practices, hill-specific alerts & sustainability (erosion, frost, heavy rain, dry spell):
+   - Code: src/services/alerts.py, data/knowledge/crop_knowledge.json
+   - Evidence: results/terrain_effect.csv, results/scenario_report.md
+   - Web UI: /advice/<id> (Hill Alerts & Practices card)
+
+6. Farmer-facing offline-resilient web application:
+   - Code: app/__init__.py, app/models.py, app/routes.py, app/templates/*, app/static/vendor/*
+   - Evidence: tests/test_app.py (auth, 3-location advisory under simulated outage, feedback, print, /api/health, live server subprocess)
+   - Entry: run.bat / run.py (http://127.0.0.1:5000)

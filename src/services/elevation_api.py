@@ -27,7 +27,9 @@ def compute_slope_from_neighbours(
     return round(math.degrees(slope_rad), 2)
 
 
-def _fetch_with_retries(url: str, params: dict[str, Any], retries: int = 2, timeout: int = 10) -> dict:
+def _fetch_with_retries(
+    url: str, params: dict[str, Any], retries: int = 2, timeout: int = 10
+) -> dict:
     last_exc: Exception | None = None
     for _ in range(retries + 1):
         try:

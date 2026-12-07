@@ -31,22 +31,32 @@ def run_irrigation_ablation(episodes: int = 80) -> pd.DataFrame:
             )
             net.eval()
 
-            def fn(s: np.ndarray, _env: SlopeIrrigationEnv, model: QNetwork = net, m: np.ndarray | None = mask) -> int:
+            def fn(
+                s: np.ndarray,
+                _env: SlopeIrrigationEnv,
+                model: QNetwork = net,
+                m: np.ndarray | None = mask,
+            ) -> int:
                 s_in = s * m if m is not None else s
                 with torch.no_grad():
                     return int(model(torch.from_numpy(s_in).unsqueeze(0)).argmax(dim=1).item())
 
             runs.append(evaluate_policy_episodes(fn, splits, split="test"))
         df_v = pd.DataFrame(runs)
-        rows.append({
-            "variant": name,
-            "water_l_ha_mean": round(float(df_v["water_l_ha"].mean()), 1),
-            "stress_days_mean": round(float(df_v["stress_days"].mean()), 2),
-            "runoff_loss_mm_mean": round(float(df_v["runoff_loss_mm"].mean()), 2),
-            "reward_mean": round(float(df_v["reward"].mean()), 2),
-            "reward_std": round(float(df_v["reward"].std()), 2),
-        })
-        print(f"Ablation {name}: reward={rows[-1]['reward_mean']} +/- {rows[-1]['reward_std']}", flush=True)
+        rows.append(
+            {
+                "variant": name,
+                "water_l_ha_mean": round(float(df_v["water_l_ha"].mean()), 1),
+                "stress_days_mean": round(float(df_v["stress_days"].mean()), 2),
+                "runoff_loss_mm_mean": round(float(df_v["runoff_loss_mm"].mean()), 2),
+                "reward_mean": round(float(df_v["reward"].mean()), 2),
+                "reward_std": round(float(df_v["reward"].std()), 2),
+            }
+        )
+        print(
+            f"Ablation {name}: reward={rows[-1]['reward_mean']} +/- {rows[-1]['reward_std']}",
+            flush=True,
+        )
 
     out_df = pd.DataFrame(rows)
     out_csv = config.RESULTS_DIR / "irrigation_ablation.csv"
@@ -73,7 +83,14 @@ def run_sensitivity_analysis() -> pd.DataFrame:
     rows: list[dict] = []
 
     for label, rho_scale, eta in cases:
-        env = SlopeIrrigationEnv(splits=splits, split="test", seed=config.SEED, rho_scale=rho_scale, eta=eta, noisy_forecast=False)
+        env = SlopeIrrigationEnv(
+            splits=splits,
+            split="test",
+            seed=config.SEED,
+            rho_scale=rho_scale,
+            eta=eta,
+            noisy_forecast=False,
+        )
         timer_waters, dqn_waters, dqn_rewards = [], [], []
         crops = ["potato", "cabbage", "tea", "maize"]
         slopes = ["gentle", "moderate", "steep"]
@@ -81,7 +98,13 @@ def run_sensitivity_analysis() -> pd.DataFrame:
         for loc_idx in range(len(splits["test"])):
             for s_idx, sc in enumerate(slopes):
                 # Timer
-                env.reset(crop=crops[(loc_idx + s_idx) % 4], slope_class=sc, loc_idx=loc_idx, start_idx=15 * (loc_idx + 1), init_moisture=65.0)
+                env.reset(
+                    crop=crops[(loc_idx + s_idx) % 4],
+                    slope_class=sc,
+                    loc_idx=loc_idx,
+                    start_idx=15 * (loc_idx + 1),
+                    init_moisture=65.0,
+                )
                 w_t = 0.0
                 done = False
                 while not done:
@@ -90,7 +113,13 @@ def run_sensitivity_analysis() -> pd.DataFrame:
                 timer_waters.append(w_t)
 
                 # DQN
-                s = env.reset(crop=crops[(loc_idx + s_idx) % 4], slope_class=sc, loc_idx=loc_idx, start_idx=15 * (loc_idx + 1), init_moisture=65.0)
+                s = env.reset(
+                    crop=crops[(loc_idx + s_idx) % 4],
+                    slope_class=sc,
+                    loc_idx=loc_idx,
+                    start_idx=15 * (loc_idx + 1),
+                    init_moisture=65.0,
+                )
                 w_d = 0.0
                 rew_d = 0.0
                 done = False
@@ -106,15 +135,17 @@ def run_sensitivity_analysis() -> pd.DataFrame:
         t_mean = float(np.mean(timer_waters))
         d_mean = float(np.mean(dqn_waters))
         saving_pct = (t_mean - d_mean) / max(1e-6, t_mean) * 100.0
-        rows.append({
-            "perturbation": label,
-            "rho_scale": rho_scale,
-            "eta": round(eta, 4),
-            "timer_water_mm": round(t_mean, 1),
-            "dqn_water_mm": round(d_mean, 1),
-            "water_saving_vs_timer_pct": round(saving_pct, 2),
-            "dqn_reward_mean": round(float(np.mean(dqn_rewards)), 2),
-        })
+        rows.append(
+            {
+                "perturbation": label,
+                "rho_scale": rho_scale,
+                "eta": round(eta, 4),
+                "timer_water_mm": round(t_mean, 1),
+                "dqn_water_mm": round(d_mean, 1),
+                "water_saving_vs_timer_pct": round(saving_pct, 2),
+                "dqn_reward_mean": round(float(np.mean(dqn_rewards)), 2),
+            }
+        )
 
     sens_df = pd.DataFrame(rows)
     out_csv = config.RESULTS_DIR / "sensitivity.csv"
@@ -122,7 +153,9 @@ def run_sensitivity_analysis() -> pd.DataFrame:
 
     min_sav = sens_df["water_saving_vs_timer_pct"].min()
     max_sav = sens_df["water_saving_vs_timer_pct"].max()
-    base_sav = sens_df.loc[sens_df["perturbation"] == "baseline", "water_saving_vs_timer_pct"].values[0]
+    base_sav = sens_df.loc[
+        sens_df["perturbation"] == "baseline", "water_saving_vs_timer_pct"
+    ].values[0]
     summary = (
         f"SIMULATOR SENSITIVITY SUMMARY (Reviewer R6)\n"
         f"- Baseline water saving vs fixed timer: {base_sav:.2f}%\n"

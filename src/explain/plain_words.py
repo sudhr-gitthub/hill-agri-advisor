@@ -47,6 +47,5 @@ def explain_factors_in_plain_words(
 ) -> list[str]:
     """Convert a list of top SHAP factor dicts into short farmer-friendly sentences."""
     return [
-        factor_to_sentence(f["feature"], f["value"], f["shap_value"], crop_name)
-        for f in factors
+        factor_to_sentence(f["feature"], f["value"], f["shap_value"], crop_name) for f in factors
     ]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -41,7 +42,9 @@ def _train_model(
     )
     loader = DataLoader(ds, batch_size=128, shuffle=True)
     if init_model is None:
-        model = TerrainBiLSTMNet(tab_dim=tab_tr.shape[1], num_classes=num_classes, num_layers=2, units=64, dropout=0.3)
+        model = TerrainBiLSTMNet(
+            tab_dim=tab_tr.shape[1], num_classes=num_classes, num_layers=2, units=64, dropout=0.3
+        )
     else:
         model = init_model
     opt = torch.optim.Adam(model.parameters(), lr=lr)
@@ -56,7 +59,9 @@ def _train_model(
     return model
 
 
-def _eval_model(model: TerrainBiLSTMNet, seq_te: np.ndarray, tab_te: np.ndarray, y_te: np.ndarray) -> tuple[float, float]:
+def _eval_model(
+    model: TerrainBiLSTMNet, seq_te: np.ndarray, tab_te: np.ndarray, y_te: np.ndarray
+) -> tuple[float, float]:
     model.eval()
     with torch.no_grad():
         logits = model(
@@ -107,25 +112,51 @@ def run_domain_gap() -> pd.DataFrame:
     rows: list[dict] = []
 
     # (a) Lowland only
-    low_model = _train_model(seq_scaled[low_idx], tab_scaled[low_idx], y_all[low_idx], num_classes, epochs=25, lr=1e-3)
-    acc_a, f1_a = _eval_model(low_model, seq_scaled[hill_test_idx], tab_scaled[hill_test_idx], y_all[hill_test_idx])
-    rows.append({"regime": "lowland_only", "hill_fraction_pct": 0, "accuracy": acc_a, "macro_f1": f1_a})
+    low_model = _train_model(
+        seq_scaled[low_idx], tab_scaled[low_idx], y_all[low_idx], num_classes, epochs=25, lr=1e-3
+    )
+    acc_a, f1_a = _eval_model(
+        low_model, seq_scaled[hill_test_idx], tab_scaled[hill_test_idx], y_all[hill_test_idx]
+    )
+    rows.append(
+        {"regime": "lowland_only", "hill_fraction_pct": 0, "accuracy": acc_a, "macro_f1": f1_a}
+    )
 
     # (b) Lowland + 100% hill training pool
     comb_idx = np.concatenate([low_idx, hill_pool_idx])
-    comb_model = _train_model(seq_scaled[comb_idx], tab_scaled[comb_idx], y_all[comb_idx], num_classes, epochs=25, lr=1e-3)
-    acc_b, f1_b = _eval_model(comb_model, seq_scaled[hill_test_idx], tab_scaled[hill_test_idx], y_all[hill_test_idx])
-    rows.append({"regime": "lowland_plus_all_hill", "hill_fraction_pct": 100, "accuracy": acc_b, "macro_f1": f1_b})
+    comb_model = _train_model(
+        seq_scaled[comb_idx], tab_scaled[comb_idx], y_all[comb_idx], num_classes, epochs=25, lr=1e-3
+    )
+    acc_b, f1_b = _eval_model(
+        comb_model, seq_scaled[hill_test_idx], tab_scaled[hill_test_idx], y_all[hill_test_idx]
+    )
+    rows.append(
+        {
+            "regime": "lowland_plus_all_hill",
+            "hill_fraction_pct": 100,
+            "accuracy": acc_b,
+            "macro_f1": f1_b,
+        }
+    )
 
     # (c) Transfer learning: pretrain on lowland, fine-tune on fraction in {0, 5, 10, 20, 50}%
     for pct in [0, 5, 10, 20, 50]:
-        pretrained = _train_model(seq_scaled[low_idx], tab_scaled[low_idx], y_all[low_idx], num_classes, epochs=25, lr=1e-3)
+        pretrained = _train_model(
+            seq_scaled[low_idx],
+            tab_scaled[low_idx],
+            y_all[low_idx],
+            num_classes,
+            epochs=25,
+            lr=1e-3,
+        )
         if pct == 0:
             ft_model = pretrained
         else:
             frac = pct / 100.0
             n_sub = max(1, int(len(hill_pool_idx) * frac))
-            use_strat = y_all[hill_pool_idx] if n_sub >= len(np.unique(y_all[hill_pool_idx])) else None
+            use_strat = (
+                y_all[hill_pool_idx] if n_sub >= len(np.unique(y_all[hill_pool_idx])) else None
+            )
             sub_idx, _ = train_test_split(
                 hill_pool_idx,
                 train_size=frac,
@@ -141,8 +172,17 @@ def run_domain_gap() -> pd.DataFrame:
                 lr=5e-4,
                 init_model=pretrained,
             )
-        acc_c, f1_c = _eval_model(ft_model, seq_scaled[hill_test_idx], tab_scaled[hill_test_idx], y_all[hill_test_idx])
-        rows.append({"regime": f"transfer_finetune_{pct}pct", "hill_fraction_pct": pct, "accuracy": acc_c, "macro_f1": f1_c})
+        acc_c, f1_c = _eval_model(
+            ft_model, seq_scaled[hill_test_idx], tab_scaled[hill_test_idx], y_all[hill_test_idx]
+        )
+        rows.append(
+            {
+                "regime": f"transfer_finetune_{pct}pct",
+                "hill_fraction_pct": pct,
+                "accuracy": acc_c,
+                "macro_f1": f1_c,
+            }
+        )
 
     res_df = pd.DataFrame(rows)
     out_csv = config.RESULTS_DIR / "domain_gap.csv"
@@ -151,8 +191,18 @@ def run_domain_gap() -> pd.DataFrame:
     # Plot
     ft_df = res_df[res_df["regime"].str.startswith("transfer_finetune_")]
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.plot(ft_df["hill_fraction_pct"], ft_df["accuracy"], marker="o", label="Transfer Fine-Tune Accuracy")
-    ax.plot(ft_df["hill_fraction_pct"], ft_df["macro_f1"], marker="s", label="Transfer Fine-Tune Macro F1")
+    ax.plot(
+        ft_df["hill_fraction_pct"],
+        ft_df["accuracy"],
+        marker="o",
+        label="Transfer Fine-Tune Accuracy",
+    )
+    ax.plot(
+        ft_df["hill_fraction_pct"],
+        ft_df["macro_f1"],
+        marker="s",
+        label="Transfer Fine-Tune Macro F1",
+    )
     ax.axhline(acc_b, linestyle="--", color="green", label=f"Lowland + All Hill Acc ({acc_b:.2f})")
     ax.set_title("Lowland-to-Hill Domain Gap & Transfer Learning (Test: Elevation >= 1000 m)")
     ax.set_xlabel("Hill Fine-Tuning Data (%)")

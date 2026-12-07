@@ -16,8 +16,7 @@ DEFAULT_CACHE_DB = config.DATA_DIR / "api_cache.db"
 def _connect(db_path: Path = DEFAULT_CACHE_DB) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path)
-    conn.execute(
-        """
+    conn.execute("""
         CREATE TABLE IF NOT EXISTS api_cache (
             cache_key TEXT PRIMARY KEY,
             location_id TEXT NOT NULL,
@@ -26,8 +25,7 @@ def _connect(db_path: Path = DEFAULT_CACHE_DB) -> sqlite3.Connection:
             payload_json TEXT NOT NULL,
             saved_at TEXT NOT NULL
         )
-        """
-    )
+        """)
     conn.commit()
     return conn
 

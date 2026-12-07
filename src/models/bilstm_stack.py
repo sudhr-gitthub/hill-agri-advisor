@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -23,7 +24,16 @@ import config
 from src.data.preprocess import encode_labels, get_feature_columns, load_crop_hill_dataset
 
 SOIL_ONLY_COLS = ["N", "P", "K", "ph"]
-TERRAIN_BRANCH_COLS = ["N", "P", "K", "ph", "elevation_m", "slope_deg", "slope_class_code", "elevation_band_code"]
+TERRAIN_BRANCH_COLS = [
+    "N",
+    "P",
+    "K",
+    "ph",
+    "elevation_m",
+    "slope_deg",
+    "slope_class_code",
+    "elevation_band_code",
+]
 
 
 def set_torch_seed(seed: int = config.SEED) -> None:
@@ -46,7 +56,9 @@ def build_synthetic_weather_windows(
     """
     rng = np.random.default_rng(seed)
     n = len(df)
-    temps = df["temperature"].to_numpy(dtype=float)[:, None] + rng.normal(0.0, 1.5, size=(n, window))
+    temps = df["temperature"].to_numpy(dtype=float)[:, None] + rng.normal(
+        0.0, 1.5, size=(n, window)
+    )
     hums = np.clip(
         df["humidity"].to_numpy(dtype=float)[:, None] + rng.normal(0.0, 4.0, size=(n, window)),
         0.0,
@@ -110,7 +122,9 @@ def _scale_seq_and_tab(
     seq_scaler = StandardScaler()
     n_tr, w, c = seq_tr.shape
     n_va = seq_va.shape[0]
-    seq_tr_s = seq_scaler.fit_transform(seq_tr.reshape(-1, c)).reshape(n_tr, w, c).astype(np.float32)
+    seq_tr_s = (
+        seq_scaler.fit_transform(seq_tr.reshape(-1, c)).reshape(n_tr, w, c).astype(np.float32)
+    )
     seq_va_s = seq_scaler.transform(seq_va.reshape(-1, c)).reshape(n_va, w, c).astype(np.float32)
 
     tab_scaler = StandardScaler()
@@ -188,7 +202,9 @@ def train_bilstm_fold(
         val_losses.append(va_loss)
 
         if verbose and (epoch % 5 == 0 or epoch == 1):
-            print(f"  Epoch {epoch:02d}/{max_epochs} | train_loss={ep_loss:.4f} | val_loss={va_loss:.4f}")
+            print(
+                f"  Epoch {epoch:02d}/{max_epochs} | train_loss={ep_loss:.4f} | val_loss={va_loss:.4f}"
+            )
 
         if va_loss < best_loss - 1e-4:
             best_loss = va_loss
@@ -241,18 +257,22 @@ def run_bilstm_grid(
                     preds = val_probs.argmax(axis=1)
                     accs.append(accuracy_score(y[va_idx], preds))
                     f1s.append(f1_score(y[va_idx], preds, average="macro", zero_division=0))
-                rows.append({
-                    "num_layers": layers,
-                    "units": units,
-                    "dropout": dropout,
-                    "accuracy_mean": round(float(np.mean(accs)), 4),
-                    "macro_f1_mean": round(float(np.mean(f1s)), 4),
-                })
+                rows.append(
+                    {
+                        "num_layers": layers,
+                        "units": units,
+                        "dropout": dropout,
+                        "accuracy_mean": round(float(np.mean(accs)), 4),
+                        "macro_f1_mean": round(float(np.mean(f1s)), 4),
+                    }
+                )
                 print(
                     f"Grid layers={layers}, units={units}, dropout={dropout} -> "
                     f"acc={rows[-1]['accuracy_mean']}, f1={rows[-1]['macro_f1_mean']}"
                 )
-    grid_df = pd.DataFrame(rows).sort_values("macro_f1_mean", ascending=False).reset_index(drop=True)
+    grid_df = (
+        pd.DataFrame(rows).sort_values("macro_f1_mean", ascending=False).reset_index(drop=True)
+    )
     best_cfg = grid_df.iloc[0].to_dict()
     return grid_df, best_cfg
 

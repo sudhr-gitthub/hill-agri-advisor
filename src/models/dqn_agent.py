@@ -7,6 +7,7 @@ from pathlib import Path
 import random
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -162,13 +163,15 @@ def train_dqn_single_seed(
                 best_val = val_rew
                 best_state = {k: v.clone() for k, v in q_net.state_dict().items()}
 
-        logs.append({
-            "seed": seed,
-            "episode": ep,
-            "train_reward": round(float(ep_reward), 2),
-            "val_reward": round(float(val_rew), 2) if not np.isnan(val_rew) else None,
-            "epsilon": round(float(eps), 4),
-        })
+        logs.append(
+            {
+                "seed": seed,
+                "episode": ep,
+                "train_reward": round(float(ep_reward), 2),
+                "val_reward": round(float(val_rew), 2) if not np.isnan(val_rew) else None,
+                "epsilon": round(float(eps), 4),
+            }
+        )
 
     best_net = QNetwork(state_dim=7, action_dim=len(ACTION_MINUTES))
     best_net.load_state_dict(best_state)
@@ -210,7 +213,13 @@ def train_5_seeds(episodes: int = 120) -> tuple[pd.DataFrame, Path]:
         color="#1F4E79",
         label="±1 std (5 seeds)",
     )
-    ax.plot(ep_stats["episode"], ep_stats["mean"], alpha=0.5, color="#1F4E79", label="Mean Episode Reward")
+    ax.plot(
+        ep_stats["episode"],
+        ep_stats["mean"],
+        alpha=0.5,
+        color="#1F4E79",
+        label="Mean Episode Reward",
+    )
     ax.plot(ep_stats["episode"], ma, color="#D97706", linewidth=2, label="10-Episode Moving Avg")
     ax.set_title("DQN Irrigation Learning Curve (5 Seeds)")
     ax.set_xlabel("Episode")
@@ -234,7 +243,9 @@ def train_5_seeds(episodes: int = 120) -> tuple[pd.DataFrame, Path]:
         },
         model_path,
     )
-    print(f"Saved {log_csv}, {fig_path}, and {model_path} (seed={best_seed}, val={overall_best_val:.2f})")
+    print(
+        f"Saved {log_csv}, {fig_path}, and {model_path} (seed={best_seed}, val={overall_best_val:.2f})"
+    )
     return log_df, model_path
 
 

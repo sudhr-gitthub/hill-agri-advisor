@@ -54,8 +54,14 @@ def hargreaves_et0(tmax: float, tmin: float, tmean: float, lat_deg: float, doy: 
     dr = 1.0 + 0.033 * math.cos(2.0 * math.pi * doy / 365.0)
     delta = 0.409 * math.sin(2.0 * math.pi * doy / 365.0 - 1.39)
     ws = math.acos(max(-1.0, min(1.0, -math.tan(lat_rad) * math.tan(delta))))
-    ra_mj = (24.0 * 60.0 / math.pi) * 0.0820 * dr * (
-        ws * math.sin(lat_rad) * math.sin(delta) + math.cos(lat_rad) * math.cos(delta) * math.sin(ws)
+    ra_mj = (
+        (24.0 * 60.0 / math.pi)
+        * 0.0820
+        * dr
+        * (
+            ws * math.sin(lat_rad) * math.sin(delta)
+            + math.cos(lat_rad) * math.cos(delta) * math.sin(ws)
+        )
     )
     ra_mm = ra_mj * 0.408
     et0 = 0.0023 * (tmean + 17.8) * math.sqrt(max(0.1, tmax - tmin)) * ra_mm
@@ -115,7 +121,13 @@ def water_balance_step(
 ) -> tuple[float, float, float, float, float]:
     """Advance soil-water balance by 1 day: returns (m_next, evap, drain, runoff_loss, stress)."""
     rho_s = effective_runoff_coeff(slope_class, rain_mm, rho_scale=rho_scale)
-    stress_factor = min(1.0, max(0.2, (moisture_mm - WILTING_POINT_MM * 0.5) / (FIELD_CAPACITY_MM - WILTING_POINT_MM * 0.5)))
+    stress_factor = min(
+        1.0,
+        max(
+            0.2,
+            (moisture_mm - WILTING_POINT_MM * 0.5) / (FIELD_CAPACITY_MM - WILTING_POINT_MM * 0.5),
+        ),
+    )
     evap = kc * et0_mm * stress_factor
 
     inflow = (1.0 - rho_s) * (eta * water_mm + rain_mm)
@@ -166,13 +178,19 @@ class SlopeIrrigationEnv:
         init_moisture: float | None = None,
     ) -> np.ndarray:
         pool = self.splits[self.split]
-        chosen = pool[loc_idx] if loc_idx is not None else pool[int(self.rng.integers(0, len(pool)))]
+        chosen = (
+            pool[loc_idx] if loc_idx is not None else pool[int(self.rng.integers(0, len(pool)))]
+        )
         self.loc = chosen["loc"]
         self.weather_df = chosen["df"]
         max_start = max(1, len(self.weather_df) - self.episode_len - 4)
-        self.start_idx = start_idx if start_idx is not None else int(self.rng.integers(0, max_start))
+        self.start_idx = (
+            start_idx if start_idx is not None else int(self.rng.integers(0, max_start))
+        )
         self.day = 0
-        self.moisture = init_moisture if init_moisture is not None else float(self.rng.uniform(55.0, 90.0))
+        self.moisture = (
+            init_moisture if init_moisture is not None else float(self.rng.uniform(55.0, 90.0))
+        )
         self.crop = crop or str(self.rng.choice(list(FAO56_KC.keys())))
         self.slope_class = slope_class or str(self.rng.choice(list(SLOPE_RUNOFF_BASE.keys())))
         band = classify_elevation(float(self.loc["elevation_m"]))
@@ -187,7 +205,9 @@ class SlopeIrrigationEnv:
         if self.noisy_forecast:
             r24 = max(0.0, r24 * (1.0 + float(self.rng.normal(0.0, 0.30))))
             r72 = max(0.0, r72 * (1.0 + float(self.rng.normal(0.0, 0.30))))
-        rho_s = effective_runoff_coeff(self.slope_class, float(row["PRECTOTCORR"]), rho_scale=self.rho_scale)
+        rho_s = effective_runoff_coeff(
+            self.slope_class, float(row["PRECTOTCORR"]), rho_scale=self.rho_scale
+        )
         return np.array(
             [
                 self.moisture / SATURATION_MM,

@@ -56,12 +56,14 @@ def evaluate_hill_alerts(
 
     erosion = compute_erosion_risk(max_rain, slope_deg)
     if erosion["band"] in {"medium", "high"}:
-        alerts.append({
-            "level": "danger" if erosion["band"] == "high" else "warning",
-            "title": f"{erosion['band'].title()} Soil Erosion Risk",
-            "reason": f"Slope ({slope_deg:.1f} deg) with up to {max_rain:.1f} mm/day rain gives erosion index {erosion['erosion_index']}.",
-            "action": erosion["practices"][0],
-        })
+        alerts.append(
+            {
+                "level": "danger" if erosion["band"] == "high" else "warning",
+                "title": f"{erosion['band'].title()} Soil Erosion Risk",
+                "reason": f"Slope ({slope_deg:.1f} deg) with up to {max_rain:.1f} mm/day rain gives erosion index {erosion['erosion_index']}.",
+                "action": erosion["practices"][0],
+            }
+        )
 
     # Frost alert
     try:
@@ -69,29 +71,35 @@ def evaluate_hill_alerts(
     except KeyError:
         safe_min = 4.0
     if min_tmin < safe_min or (elevation_m >= FROST_ELEV_M and min_tmin < FROST_HIGH_ALT_TEMP_C):
-        alerts.append({
-            "level": "danger",
-            "title": "Frost Risk Alert",
-            "reason": f"Forecast minimum temperature ({min_tmin:.1f} C) drops below safe limit ({safe_min:.1f} C) at {elevation_m:.0f} m.",
-            "action": "Apply light evening irrigation or cover young plants with straw mulch before nightfall.",
-        })
+        alerts.append(
+            {
+                "level": "danger",
+                "title": "Frost Risk Alert",
+                "reason": f"Forecast minimum temperature ({min_tmin:.1f} C) drops below safe limit ({safe_min:.1f} C) at {elevation_m:.0f} m.",
+                "action": "Apply light evening irrigation or cover young plants with straw mulch before nightfall.",
+            }
+        )
 
     # Heavy rain alert
     if max_rain >= HEAVY_RAIN_MM_DAY:
-        alerts.append({
-            "level": "warning",
-            "title": "Heavy Rain Alert",
-            "reason": f"Heavy rainfall of {max_rain:.1f} mm/day is forecast within the next 7 days.",
-            "action": "Postpone irrigation and fertilizer application, and clear contour drainage channels.",
-        })
+        alerts.append(
+            {
+                "level": "warning",
+                "title": "Heavy Rain Alert",
+                "reason": f"Heavy rainfall of {max_rain:.1f} mm/day is forecast within the next 7 days.",
+                "action": "Postpone irrigation and fertilizer application, and clear contour drainage channels.",
+            }
+        )
 
     # Dry spell / high ET0 alert
     if total_rain_7d <= DRY_SPELL_7D_RAIN_MM and mean_et0 >= DRY_SPELL_HIGH_ET0_MM:
-        alerts.append({
-            "level": "warning",
-            "title": "Dry Spell & High Evaporation Alert",
-            "reason": f"Only {total_rain_7d:.1f} mm rain is forecast over 7 days with high ET0 ({mean_et0:.1f} mm/day).",
-            "action": "Follow split micro-irrigation bursts and apply surface mulch to conserve root moisture.",
-        })
+        alerts.append(
+            {
+                "level": "warning",
+                "title": "Dry Spell & High Evaporation Alert",
+                "reason": f"Only {total_rain_7d:.1f} mm rain is forecast over 7 days with high ET0 ({mean_et0:.1f} mm/day).",
+                "action": "Follow split micro-irrigation bursts and apply surface mulch to conserve root moisture.",
+            }
+        )
 
     return {"alerts": alerts, "erosion": erosion}

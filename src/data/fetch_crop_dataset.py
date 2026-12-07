@@ -100,7 +100,9 @@ def _record_user_need() -> None:
         "(https://www.kaggle.com/datasets/atharvaingle/crop-recommendation-dataset) "
         "and put it at `data/raw/Crop_recommendation.csv`.\n\n"
     )
-    existing = needs_path.read_text(encoding="utf-8") if needs_path.exists() else "# Needs From User\n\n"
+    existing = (
+        needs_path.read_text(encoding="utf-8") if needs_path.exists() else "# Needs From User\n\n"
+    )
     if "Crop_recommendation.csv" not in existing:
         needs_path.write_text(existing + msg, encoding="utf-8")
 
@@ -132,7 +134,9 @@ def main() -> int:
     ok = fetch_crop_dataset()
     if ok:
         df = pd.read_csv(config.CROP_RAW_CSV)
-        print(f"Summary: shape={df.shape}, crops={df['label'].nunique()}, nulls={int(df.isna().sum().sum())}")
+        print(
+            f"Summary: shape={df.shape}, crops={df['label'].nunique()}, nulls={int(df.isna().sum().sum())}"
+        )
         return 0
     return 1
 

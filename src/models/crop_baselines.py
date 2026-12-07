@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -28,7 +29,12 @@ from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
 import config
-from src.data.preprocess import encode_labels, fit_scale_fold, get_feature_columns, load_crop_hill_dataset
+from src.data.preprocess import (
+    encode_labels,
+    fit_scale_fold,
+    get_feature_columns,
+    load_crop_hill_dataset,
+)
 
 
 def _make_models(num_classes: int) -> dict[str, object]:
@@ -37,7 +43,9 @@ def _make_models(num_classes: int) -> dict[str, object]:
         "DecisionTree": DecisionTreeClassifier(random_state=config.SEED),
         "NaiveBayes": GaussianNB(),
         "SVM": SVC(kernel="rbf", random_state=config.SEED),
-        "RandomForest": RandomForestClassifier(n_estimators=200, random_state=config.SEED, n_jobs=1),
+        "RandomForest": RandomForestClassifier(
+            n_estimators=200, random_state=config.SEED, n_jobs=1
+        ),
         "XGBoost": XGBClassifier(
             n_estimators=200,
             max_depth=6,
@@ -68,6 +76,7 @@ def evaluate_regime(df: pd.DataFrame, regime_name: str, feature_set: str) -> lis
 
             # Fresh clone per fold
             from sklearn.base import clone
+
             est = clone(base_est)
             est.fit(X_tr, y_tr)
             preds = est.predict(X_va)
@@ -77,21 +86,23 @@ def evaluate_regime(df: pd.DataFrame, regime_name: str, feature_set: str) -> lis
             recs.append(recall_score(y_va, preds, average="macro", zero_division=0))
             f1s.append(f1_score(y_va, preds, average="macro", zero_division=0))
 
-        rows.append({
-            "regime": regime_name,
-            "feature_set": feature_set,
-            "n_samples": len(df),
-            "n_crops": num_classes,
-            "model": model_name,
-            "accuracy_mean": round(float(np.mean(accs)), 4),
-            "accuracy_std": round(float(np.std(accs)), 4),
-            "precision_mean": round(float(np.mean(precs)), 4),
-            "precision_std": round(float(np.std(precs)), 4),
-            "recall_mean": round(float(np.mean(recs)), 4),
-            "recall_std": round(float(np.std(recs)), 4),
-            "macro_f1_mean": round(float(np.mean(f1s)), 4),
-            "macro_f1_std": round(float(np.std(f1s)), 4),
-        })
+        rows.append(
+            {
+                "regime": regime_name,
+                "feature_set": feature_set,
+                "n_samples": len(df),
+                "n_crops": num_classes,
+                "model": model_name,
+                "accuracy_mean": round(float(np.mean(accs)), 4),
+                "accuracy_std": round(float(np.std(accs)), 4),
+                "precision_mean": round(float(np.mean(precs)), 4),
+                "precision_std": round(float(np.std(precs)), 4),
+                "recall_mean": round(float(np.mean(recs)), 4),
+                "recall_std": round(float(np.std(recs)), 4),
+                "macro_f1_mean": round(float(np.mean(f1s)), 4),
+                "macro_f1_std": round(float(np.std(f1s)), 4),
+            }
+        )
     return rows
 
 
@@ -104,10 +115,12 @@ def tune_rf_and_xgb(df: pd.DataFrame) -> tuple[pd.DataFrame, object, str]:
 
     skf_tune = StratifiedKFold(n_splits=3, shuffle=True, random_state=config.SEED)
 
-    rf_pipe = Pipeline([
-        ("scaler", StandardScaler()),
-        ("clf", RandomForestClassifier(random_state=config.SEED, n_jobs=1)),
-    ])
+    rf_pipe = Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            ("clf", RandomForestClassifier(random_state=config.SEED, n_jobs=1)),
+        ]
+    )
     rf_dist = {
         "clf__n_estimators": [100, 200, 300],
         "clf__max_depth": [None, 10, 15, 20],
@@ -126,10 +139,17 @@ def tune_rf_and_xgb(df: pd.DataFrame) -> tuple[pd.DataFrame, object, str]:
     rf_search.fit(X, y)
     print(f"RF tuning done: best F1={rf_search.best_score_:.4f}", flush=True)
 
-    xgb_pipe = Pipeline([
-        ("scaler", StandardScaler()),
-        ("clf", XGBClassifier(tree_method="hist", eval_metric="mlogloss", random_state=config.SEED, n_jobs=1)),
-    ])
+    xgb_pipe = Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            (
+                "clf",
+                XGBClassifier(
+                    tree_method="hist", eval_metric="mlogloss", random_state=config.SEED, n_jobs=1
+                ),
+            ),
+        ]
+    )
     xgb_dist = {
         "clf__n_estimators": [40, 60, 80],
         "clf__max_depth": [3, 4, 5],
@@ -167,7 +187,9 @@ def tune_rf_and_xgb(df: pd.DataFrame) -> tuple[pd.DataFrame, object, str]:
     return tuning_df, rf_search.best_estimator_, "RandomForest"
 
 
-def save_confusion_matrix(df: pd.DataFrame, estimator: object, model_name: str, out_path: Path) -> Path:
+def save_confusion_matrix(
+    df: pd.DataFrame, estimator: object, model_name: str, out_path: Path
+) -> Path:
     feat_cols = get_feature_columns("terrain")
     X = df[feat_cols].to_numpy(dtype=float)
     y, le = encode_labels(df[config.CROP_TARGET_COL])
@@ -210,7 +232,11 @@ def main() -> int:
     baselines_path = config.RESULTS_DIR / "crop_baselines.csv"
     baselines_df.to_csv(baselines_path, index=False)
     print(f"Saved {baselines_path}")
-    print(baselines_df[["regime", "feature_set", "model", "accuracy_mean", "macro_f1_mean"]].to_string(index=False))
+    print(
+        baselines_df[
+            ["regime", "feature_set", "model", "accuracy_mean", "macro_f1_mean"]
+        ].to_string(index=False)
+    )
 
     tuning_df, best_est, best_name = tune_rf_and_xgb(df)
     tuning_path = config.RESULTS_DIR / "crop_tuning.csv"
@@ -218,7 +244,9 @@ def main() -> int:
     print(f"Saved {tuning_path}")
     print(tuning_df.to_string(index=False))
 
-    cm_path = save_confusion_matrix(df, best_est, best_name, config.FIGURES_DIR / "crop_confusion.png")
+    cm_path = save_confusion_matrix(
+        df, best_est, best_name, config.FIGURES_DIR / "crop_confusion.png"
+    )
     print(f"Saved {cm_path}")
     return 0
 

@@ -66,8 +66,12 @@ def run_ablation() -> pd.DataFrame:
     else:
         layers, units, dropout = 2, 64, 0.3
 
-    full_res = run_5fold_stack(df, use_terrain=True, num_layers=layers, units=units, dropout=dropout)
-    noterr_res = run_5fold_stack(df, use_terrain=False, num_layers=layers, units=units, dropout=dropout)
+    full_res = run_5fold_stack(
+        df, use_terrain=True, num_layers=layers, units=units, dropout=dropout
+    )
+    noterr_res = run_5fold_stack(
+        df, use_terrain=False, num_layers=layers, units=units, dropout=dropout
+    )
     xgb_accs, xgb_f1s = _eval_tree_alone(df, "XGBoost")
     rf_accs, rf_f1s = _eval_tree_alone(df, "RandomForest")
 
@@ -84,15 +88,17 @@ def run_ablation() -> pd.DataFrame:
     rows: list[dict] = []
     for name, accs, f1s in variants:
         w_p, t_p = _paired_tests(ref_f1, f1s) if name != "1_full_stack_bilstm_xgb" else (1.0, 1.0)
-        rows.append({
-            "variant": name,
-            "accuracy_mean": round(float(np.mean(accs)), 4),
-            "accuracy_std": round(float(np.std(accs)), 4),
-            "macro_f1_mean": round(float(np.mean(f1s)), 4),
-            "macro_f1_std": round(float(np.std(f1s)), 4),
-            "wilcoxon_p_vs_full": w_p,
-            "ttest_p_vs_full": t_p,
-        })
+        rows.append(
+            {
+                "variant": name,
+                "accuracy_mean": round(float(np.mean(accs)), 4),
+                "accuracy_std": round(float(np.std(accs)), 4),
+                "macro_f1_mean": round(float(np.mean(f1s)), 4),
+                "macro_f1_std": round(float(np.std(f1s)), 4),
+                "wilcoxon_p_vs_full": w_p,
+                "ttest_p_vs_full": t_p,
+            }
+        )
 
     out_df = pd.DataFrame(rows)
     out_csv = config.RESULTS_DIR / "crop_ablation.csv"
@@ -102,7 +108,9 @@ def run_ablation() -> pd.DataFrame:
     full_f1 = out_df.loc[out_df["variant"] == "1_full_stack_bilstm_xgb", "macro_f1_mean"].values[0]
     noterr_f1 = out_df.loc[out_df["variant"] == "2_stack_no_terrain_xgb", "macro_f1_mean"].values[0]
     xgb_only_f1 = out_df.loc[out_df["variant"] == "3a_xgboost_no_bilstm", "macro_f1_mean"].values[0]
-    bilstm_only_f1 = out_df.loc[out_df["variant"] == "4_bilstm_alone_terrain", "macro_f1_mean"].values[0]
+    bilstm_only_f1 = out_df.loc[
+        out_df["variant"] == "4_bilstm_alone_terrain", "macro_f1_mean"
+    ].values[0]
 
     bilstm_helps = full_f1 > xgb_only_f1 + 0.002
     summary_lines = [

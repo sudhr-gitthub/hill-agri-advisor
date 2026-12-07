@@ -68,12 +68,12 @@ def build_crop_hill_dataset(
     elev_vals = np.zeros(len(kaggle_df), dtype=float)
     slope_vals = np.zeros(len(kaggle_df), dtype=float)
     for crop, idx in kaggle_df.groupby("label").groups.items():
-        elev_range, slope_range = KAGGLE_TERRAIN_RANGES.get(
-            str(crop), ((0.0, 1000.0), (0.0, 10.0))
-        )
+        elev_range, slope_range = KAGGLE_TERRAIN_RANGES.get(str(crop), ((0.0, 1000.0), (0.0, 10.0)))
         n = len(idx)
         elev_vals[list(idx)] = np.round(_sample_truncnorm(rng, elev_range[0], elev_range[1], n), 1)
-        slope_vals[list(idx)] = np.round(_sample_truncnorm(rng, slope_range[0], slope_range[1], n), 2)
+        slope_vals[list(idx)] = np.round(
+            _sample_truncnorm(rng, slope_range[0], slope_range[1], n), 2
+        )
 
     kaggle_df["elevation_m"] = elev_vals
     kaggle_df["slope_deg"] = slope_vals
@@ -85,14 +85,18 @@ def build_crop_hill_dataset(
         row_data: dict[str, np.ndarray | list[str]] = {}
         for col in ["N", "P", "K"]:
             low, high = spec[col]
-            row_data[col] = np.round(_sample_truncnorm(rng, low, high, rows_per_hill_crop)).astype(int)
+            row_data[col] = np.round(_sample_truncnorm(rng, low, high, rows_per_hill_crop)).astype(
+                int
+            )
         for col in ["temperature", "humidity", "ph", "rainfall"]:
             low, high = spec[col]
             row_data[col] = np.round(_sample_truncnorm(rng, low, high, rows_per_hill_crop), 2)
         row_data["label"] = [crop_name] * rows_per_hill_crop
         row_data[config.SOURCE_COL] = ["synthetic_hill"] * rows_per_hill_crop
         row_data["elevation_m"] = np.round(
-            _sample_truncnorm(rng, spec["elevation_m"][0], spec["elevation_m"][1], rows_per_hill_crop),
+            _sample_truncnorm(
+                rng, spec["elevation_m"][0], spec["elevation_m"][1], rows_per_hill_crop
+            ),
             1,
         )
         row_data["slope_deg"] = np.round(

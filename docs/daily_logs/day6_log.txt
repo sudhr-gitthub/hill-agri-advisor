@@ -1,0 +1,34 @@
+PROJECT DAILY LOG - DAY 6
+Date and time completed: 2026-12-07 20:06 IST
+Today's goal: Perform a clean-machine environment rebuild, format all Python code with black, generate the 4-location scenario report and runtime benchmarks, write the IEEE paper-revision material (R1-R8), generate all final Word deliverables, and run final end-to-end verification.
+
+What was done (numbered list, plain English):
+1. Updated `requirements.txt` with `--extra-index-url https://download.pytorch.org/whl/cpu`, deleted `.venv`, rebuilt it from scratch, and verified `python scripts/verify.py` passes on the clean environment (406.3 s setup time).
+2. Formatted all 58+ Python files with `black --line-length 100` and verified zero placeholders, zero `pass`-only functions, and all 38 tests passing.
+3. Ran `scripts/run_scenarios_and_runtime.py` to generate `results/scenario_report.md` (Coimbatore, Coonoor, Ooty, Kodaikanal) and `results/runtime.json`.
+4. Created `docs/final/Results_for_Paper.md` mapping reviewer comments R1-R8 to real result files, providing a ready-to-paste IEEE Section VI, honest limitations, and LaTeX revision notes.
+5. Created `docs/final/Project_Report.docx`, `Viva_QA.docx` (42 Q&As), `Demo_Script.docx` (5-minute walkthrough), `User_Guide.docx`, and `Guide_Progress_Summary.txt`.
+6. Finalized `README.md`, `docs/FINAL_CHECKLIST.txt`, `docs/daily_logs/day6_log.txt`, `docs/notes/day6_notes.md` / `.docx`, and `PROGRESS.md`.
+
+Files created or changed:
+- `requirements.txt`, `README.md`, `PROGRESS.md`
+- `scripts/run_scenarios_and_runtime.py`, `results/scenario_report.md`, `results/runtime.json`
+- `docs/final/Results_for_Paper.md`, `docs/final/Project_Report.md` / `.docx`, `docs/final/Viva_QA.md` / `.docx`, `docs/final/Demo_Script.md` / `.docx`, `docs/final/User_Guide.md` / `.docx`, `docs/final/Guide_Progress_Summary.txt`
+- `docs/FINAL_CHECKLIST.txt`, `docs/daily_logs/day6_log.txt`, `docs/notes/day6_notes.md` / `.docx`
+
+How it was checked (commands run and what they printed):
+- Clean `.venv` rebuild (`pip install -r requirements.txt`) -> `CLEAN_SETUP_SECONDS=406.3`
+- `.\.venv\Scripts\python.exe -m black --line-length 100 src app scripts tests config.py run.py` -> `32 files reformatted, 26 files left unchanged`
+- `.\.venv\Scripts\python.exe -m scripts.run_scenarios_and_runtime` -> Saved `results/scenario_report.md` and `results/runtime.json`
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (38 passed)`, `[PASS] placeholder_scan (59 Python files checked)`, `[PASS] results_refs (125 references verified)`
+
+Results obtained (real numbers copied from results/ files):
+- `results/runtime.json`: `eda_sec=14.73`, `rain_model_sec=25.06`, `location_check_sec=21.46`, `terrain_effect_sec=15.73`, `verify_suite_sec=37.12`.
+- Clean-machine setup time from `requirements.txt`: `406.3 s` (~6.8 min).
+- Full test suite: `38/38` passed.
+
+Problems faced and how they were solved:
+- None; clean rebuild, formatting, document generation, and all 38 tests passed cleanly.
+
+Pending work / plan for the next day:
+- Project complete. User can push local commits + tag `v1.0` to GitHub after signing in once via `gh auth login` (see `docs/NEEDS_FROM_USER.md`).

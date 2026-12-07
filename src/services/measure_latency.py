@@ -24,7 +24,12 @@ def measure_latency() -> dict:
             for _ in range(10):
                 t0 = time.perf_counter()
                 if api_name == "weather_forecast":
-                    get_7day_forecast(loc["lat"], loc["lon"], elevation_m=loc["elevation_m"], location_id=loc["id"])
+                    get_7day_forecast(
+                        loc["lat"],
+                        loc["lon"],
+                        elevation_m=loc["elevation_m"],
+                        location_id=loc["id"],
+                    )
                 else:
                     get_elevation_and_slope(loc["lat"], loc["lon"], location_id=loc["id"])
                 live_ms.append((time.perf_counter() - t0) * 1000.0)
@@ -32,10 +37,16 @@ def measure_latency() -> dict:
                 t1 = time.perf_counter()
                 if api_name == "weather_forecast":
                     get_7day_forecast(
-                        loc["lat"], loc["lon"], elevation_m=loc["elevation_m"], location_id=loc["id"], use_cache_only=True
+                        loc["lat"],
+                        loc["lon"],
+                        elevation_m=loc["elevation_m"],
+                        location_id=loc["id"],
+                        use_cache_only=True,
                     )
                 else:
-                    get_elevation_and_slope(loc["lat"], loc["lon"], location_id=loc["id"], use_cache_only=True)
+                    get_elevation_and_slope(
+                        loc["lat"], loc["lon"], location_id=loc["id"], use_cache_only=True
+                    )
                 cache_ms.append((time.perf_counter() - t1) * 1000.0)
 
         results[api_name] = {

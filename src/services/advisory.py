@@ -30,15 +30,17 @@ def _offline_weather_fallback(location_id: str | None, elevation_m: float) -> di
         nasa_path = config.NASA_POWER_DIR / "ooty.csv"
     df = pd.read_csv(nasa_path)
     last = df.iloc[-1]
-    rain_pred = predict_rain_tomorrow({
-        "T2M": float(last["T2M"]),
-        "RH2M": float(last["RH2M"]),
-        "PRECTOTCORR": float(last["PRECTOTCORR"]),
-        "ALLSKY_SFC_SW_DWN": float(last["ALLSKY_SFC_SW_DWN"]),
-        "WS2M": float(last["WS2M"]),
-        "month": 6,
-        "elevation_m": elevation_m,
-    })
+    rain_pred = predict_rain_tomorrow(
+        {
+            "T2M": float(last["T2M"]),
+            "RH2M": float(last["RH2M"]),
+            "PRECTOTCORR": float(last["PRECTOTCORR"]),
+            "ALLSKY_SFC_SW_DWN": float(last["ALLSKY_SFC_SW_DWN"]),
+            "WS2M": float(last["WS2M"]),
+            "month": 6,
+            "elevation_m": elevation_m,
+        }
+    )
     est_rain = 12.0 if rain_pred["rain_tomorrow"] else 1.0
     days = [
         {
@@ -83,8 +85,16 @@ def run_advisory(
     loc_info = get_location_by_id(location_id) if location_id else None
     lat_val = float(lat if lat is not None else (loc_info["lat"] if loc_info else 11.4064))
     lon_val = float(lon if lon is not None else (loc_info["lon"] if loc_info else 76.6932))
-    fallback_elev = float(elevation_m if elevation_m is not None else (loc_info["elevation_m"] if loc_info else 1800.0))
-    fallback_slope = float(slope_deg if slope_deg is not None else (2.0 if (loc_info and loc_info["type"] == "plain") else 12.0))
+    fallback_elev = float(
+        elevation_m
+        if elevation_m is not None
+        else (loc_info["elevation_m"] if loc_info else 1800.0)
+    )
+    fallback_slope = float(
+        slope_deg
+        if slope_deg is not None
+        else (2.0 if (loc_info and loc_info["type"] == "plain") else 12.0)
+    )
 
     # 1-2. Terrain (elevation & slope) with cache/manual fallback
     try:
@@ -111,7 +121,9 @@ def run_advisory(
 
     # 1-2. Weather forecast with cache & offline rain_model fallback
     try:
-        weather_res = get_7day_forecast(lat_val, lon_val, elevation_m=plot_elev, location_id=location_id)
+        weather_res = get_7day_forecast(
+            lat_val, lon_val, elevation_m=plot_elev, location_id=location_id
+        )
     except Exception:
         weather_res = _offline_weather_fallback(location_id, plot_elev)
 
@@ -164,7 +176,9 @@ def run_advisory(
 
     # 9. Hill-specific alerts & erosion practices
     alert_res = evaluate_hill_alerts(active_crop, plot_elev, plot_slope, days)
-    practices = list(dict.fromkeys(alert_res["erosion"]["practices"] + crop_kb["erosion_practices"]))
+    practices = list(
+        dict.fromkeys(alert_res["erosion"]["practices"] + crop_kb["erosion_practices"])
+    )
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
@@ -213,7 +227,9 @@ def write_scenario_comparison() -> str:
     """Run advisory for Coimbatore, Ooty, and Kodaikanal and save results/scenario_comparison.md."""
     lines = ["# Scenario Comparison (Coimbatore vs. Ooty vs. Kodaikanal)", ""]
     lines.append("Fixed soil test: `N=90, P=42, K=43, ph=6.0`\n")
-    lines.append("| Location | Elev (m) | Slope Class | Top Crop | Irrigation | Fertilizer (Urea/SSP/MOP kg/ha) | Erosion Risk |")
+    lines.append(
+        "| Location | Elev (m) | Slope Class | Top Crop | Irrigation | Fertilizer (Urea/SSP/MOP kg/ha) | Erosion Risk |"
+    )
     lines.append("|---|---|---|---|---|---|---|")
 
     for loc_id in ["coimbatore", "ooty", "kodaikanal"]:
@@ -248,11 +264,21 @@ def main() -> int:
         print(write_scenario_comparison())
         return 0
 
-    adv = run_advisory(N=args.N, P=args.P, K=args.K, ph=args.ph, location_id=args.location, chosen_crop=args.crop)
-    print(f"=== HillAgri Advisory: {adv['plot']['location_name']} ({adv['plot']['elevation_m']} m, {adv['plot']['slope_class']}) ===")
-    print(f"Recommended Crop: {adv['crop']['selected_crop']} | Top 3: {[(c['crop'], c['probability']) for c in adv['crop']['top3']]}")
-    print(f"Irrigation: {adv['irrigation']['minutes']} min ({adv['irrigation']['water_mm']} mm) — {adv['irrigation']['reason']}")
-    print(f"Fertilizer: N={adv['fertilizer']['dose_N_kg_ha']}, P2O5={adv['fertilizer']['dose_P2O5_kg_ha']}, K2O={adv['fertilizer']['dose_K2O_kg_ha']} kg/ha ({adv['fertilizer']['split_applications']} splits)")
+    adv = run_advisory(
+        N=args.N, P=args.P, K=args.K, ph=args.ph, location_id=args.location, chosen_crop=args.crop
+    )
+    print(
+        f"=== HillAgri Advisory: {adv['plot']['location_name']} ({adv['plot']['elevation_m']} m, {adv['plot']['slope_class']}) ==="
+    )
+    print(
+        f"Recommended Crop: {adv['crop']['selected_crop']} | Top 3: {[(c['crop'], c['probability']) for c in adv['crop']['top3']]}"
+    )
+    print(
+        f"Irrigation: {adv['irrigation']['minutes']} min ({adv['irrigation']['water_mm']} mm) — {adv['irrigation']['reason']}"
+    )
+    print(
+        f"Fertilizer: N={adv['fertilizer']['dose_N_kg_ha']}, P2O5={adv['fertilizer']['dose_P2O5_kg_ha']}, K2O={adv['fertilizer']['dose_K2O_kg_ha']} kg/ha ({adv['fertilizer']['split_applications']} splits)"
+    )
     print("Why this crop (SHAP):")
     for s in adv["explanation"]["sentences"]:
         print(f"  - {s}")

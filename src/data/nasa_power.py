@@ -25,7 +25,9 @@ def download_location_nasa_power(
     if csv_path.exists():
         df = pd.read_csv(csv_path, parse_dates=["date"])
         print(f"[CACHED] {loc['id']} -> {csv_path}")
-        quality = compute_quality_row(loc["id"], df, raw_missing=int(df.get("was_long_gap", pd.Series(dtype=bool)).sum()))
+        quality = compute_quality_row(
+            loc["id"], df, raw_missing=int(df.get("was_long_gap", pd.Series(dtype=bool)).sum())
+        )
         return df, quality
 
     params = {

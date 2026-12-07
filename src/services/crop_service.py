@@ -18,7 +18,17 @@ from src.models.bilstm_stack import (
     build_synthetic_weather_windows,
 )
 
-REQUIRED_INPUT_KEYS = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall", "elevation_m", "slope_deg"]
+REQUIRED_INPUT_KEYS = [
+    "N",
+    "P",
+    "K",
+    "temperature",
+    "humidity",
+    "ph",
+    "rainfall",
+    "elevation_m",
+    "slope_deg",
+]
 
 
 @lru_cache(maxsize=1)
@@ -81,8 +91,14 @@ def recommend_crop(features: dict[str, Any], top_k: int = 3) -> list[dict[str, A
         window_source = "synthetic_7day"
 
     if bundle["model_kind"] == "bilstm_stack" and bilstm is not None:
-        seq_s = bundle["seq_scaler"].transform(seq.reshape(-1, 3)).reshape(1, 7, 3).astype(np.float32)
-        tab_b = bundle["tab_scaler"].transform(row_df[TERRAIN_BRANCH_COLS].to_numpy(dtype=float)).astype(np.float32)
+        seq_s = (
+            bundle["seq_scaler"].transform(seq.reshape(-1, 3)).reshape(1, 7, 3).astype(np.float32)
+        )
+        tab_b = (
+            bundle["tab_scaler"]
+            .transform(row_df[TERRAIN_BRANCH_COLS].to_numpy(dtype=float))
+            .astype(np.float32)
+        )
         with torch.no_grad():
             bilstm_probs = torch.softmax(
                 bilstm(torch.from_numpy(seq_s), torch.from_numpy(tab_b)), dim=1

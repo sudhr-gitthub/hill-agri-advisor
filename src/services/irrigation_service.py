@@ -61,7 +61,9 @@ def irrigation_advice(
     moisture_estimated = False
     if moisture is None:
         est = MoistureEstimator(crop=crop, slope_class=slope_class)
-        moisture_mm = est.update(None, water_mm=0.0, rain_mm=rain_24h, et0_mm=et0, day_idx=int(stage * 120))
+        moisture_mm = est.update(
+            None, water_mm=0.0, rain_mm=rain_24h, et0_mm=et0, day_idx=int(stage * 120)
+        )
         moisture_estimated = True
     else:
         moisture_mm = float(moisture)

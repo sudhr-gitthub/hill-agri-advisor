@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -25,7 +26,9 @@ def plot_class_balance(df: pd.DataFrame, out_dir: Path) -> Path:
     )
     fig, ax = plt.subplots(figsize=(12, 7))
     palette = {"kaggle": "#3B7A57", "synthetic_hill": "#D97706"}
-    sns.barplot(data=counts, y="label", x="count", hue="source", dodge=False, palette=palette, ax=ax)
+    sns.barplot(
+        data=counts, y="label", x="count", hue="source", dodge=False, palette=palette, ax=ax
+    )
     ax.set_title("Crop Class Balance (Kaggle vs. Synthetic Hill Extension)")
     ax.set_xlabel("Number of Samples")
     ax.set_ylabel("Crop")
@@ -107,9 +110,13 @@ def plot_nasa_monthly(nasa_df: pd.DataFrame, out_dir: Path) -> tuple[Path, Path]
     yearly_monthly_rain = (
         nasa_df.groupby(["location_name", "year", "month"])["PRECTOTCORR"].sum().reset_index()
     )
-    monthly_rain = yearly_monthly_rain.groupby(["location_name", "month"])["PRECTOTCORR"].mean().reset_index()
+    monthly_rain = (
+        yearly_monthly_rain.groupby(["location_name", "month"])["PRECTOTCORR"].mean().reset_index()
+    )
     fig2, ax2 = plt.subplots(figsize=(10, 5))
-    sns.lineplot(data=monthly_rain, x="month", y="PRECTOTCORR", hue="location_name", marker="o", ax=ax2)
+    sns.lineplot(
+        data=monthly_rain, x="month", y="PRECTOTCORR", hue="location_name", marker="o", ax=ax2
+    )
     ax2.set_title("Mean Monthly Rainfall (2015-2024, NASA POWER)")
     ax2.set_xlabel("Month")
     ax2.set_ylabel("Rainfall (mm/month)")
@@ -186,7 +193,9 @@ def run_eda() -> dict:
         "dataset_crops": int(df["label"].nunique()),
         "source_counts": {str(k): int(v) for k, v in df["source"].value_counts().items()},
         "elevation_temperature_fit": lapse_stats,
-        "figures": [str(p.relative_to(config.ROOT_DIR)).replace("\\", "/") for p in [p1, p2, p3, p4, p5, p6]],
+        "figures": [
+            str(p.relative_to(config.ROOT_DIR)).replace("\\", "/") for p in [p1, p2, p3, p4, p5, p6]
+        ],
     }
     config.EDA_SUMMARY_JSON.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"Saved EDA summary -> {config.EDA_SUMMARY_JSON}")
