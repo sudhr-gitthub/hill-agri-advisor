@@ -94,6 +94,33 @@ def policy_threshold_rain(state: np.ndarray, env: SlopeIrrigationEnv) -> int:
     return policy_threshold(state, env)
 
 
+def count_rain_skip_overrides(splits: dict, split: str = "test") -> tuple[int, int]:
+    """Count how many test days had rain_24h >= 10 mm AND moisture < 58 mm (where rain-skip changes threshold)."""
+    env = SlopeIrrigationEnv(splits=splits, split=split, seed=config.SEED, noisy_forecast=False)
+    crops = ["potato", "cabbage", "tea", "maize"]
+    slopes = ["gentle", "moderate", "steep"]
+    total_days = 0
+    override_days = 0
+    for loc_idx in range(len(splits[split])):
+        for s_idx, sc in enumerate(slopes):
+            s = env.reset(
+                crop=crops[(loc_idx + s_idx) % len(crops)],
+                slope_class=sc,
+                loc_idx=loc_idx,
+                start_idx=15 * (loc_idx + 1),
+                init_moisture=65.0,
+            )
+            done = False
+            while not done:
+                total_days += 1
+                a_thresh = policy_threshold(s, env)
+                a_rain = policy_threshold_rain(s, env)
+                if a_thresh != a_rain:
+                    override_days += 1
+                s, _, done, _ = env.step(a_rain)
+    return override_days, total_days
+
+
 def run_irrigation_evaluation() -> pd.DataFrame:
     splits = load_hill_weather_splits()
     rows: list[dict] = []

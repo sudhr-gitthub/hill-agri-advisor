@@ -16,8 +16,8 @@ from src.models.irrigation_baselines import (
 from src.models.irrigation_env import SlopeIrrigationEnv, load_hill_weather_splits
 
 
-def run_irrigation_ablation(episodes: int = 80) -> pd.DataFrame:
-    """Compare full DQN vs 3 ablations across 5 seeds each."""
+def run_irrigation_ablation(episodes: int = 100) -> pd.DataFrame:
+    """Compare full DQN vs 3 ablations across 5 seeds each (matching baseline 100-episode protocol)."""
     splits = load_hill_weather_splits()
     variants = [
         ("full_dqn", None, True),

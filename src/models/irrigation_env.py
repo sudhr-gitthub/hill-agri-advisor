@@ -326,8 +326,48 @@ def evaluate_moisture_estimator(hide_frac: float = 0.30) -> dict[str, Any]:
     return res
 
 
+def evaluate_moisture_estimator_noisy(
+    hide_frac: float = 0.30,
+    noise_levels: tuple[float, ...] = (0.10, 0.30, 0.50),
+) -> dict[str, Any]:
+    """Repeat 30%-hidden moisture test with 10%, 30%, 50% Gaussian noise on rain and ET0."""
+    env = SlopeIrrigationEnv(split="test", seed=config.SEED, noisy_forecast=False)
+    results: dict[str, Any] = {"hidden_fraction": hide_frac, "noise_levels": {}}
+
+    for sigma in noise_levels:
+        rng = np.random.default_rng(config.SEED)
+        errors: list[float] = []
+        for ep in range(10):
+            env.reset(loc_idx=ep % len(env.splits["test"]), start_idx=10 * ep)
+            est = MoistureEstimator(crop=env.crop, slope_class=env.slope_class)
+            est.moisture_mm = env.moisture
+            for d in range(env.episode_len):
+                act = 1 if env.moisture < 60.0 else 0
+                obs = None if rng.random() < hide_frac else env.moisture
+                _, _, done, info = env.step(act)
+                noisy_rain = max(0.0, info["rain_mm"] * (1.0 + float(rng.normal(0.0, sigma))))
+                noisy_et0 = max(0.5, info["et0_mm"] * (1.0 + float(rng.normal(0.0, sigma))))
+                pred_m = est.update(obs, info["water_mm"], noisy_rain, noisy_et0, d)
+                if obs is None:
+                    errors.append(abs(pred_m - info["moisture_mm"]))
+                if done:
+                    break
+        results["noise_levels"][f"{int(sigma * 100)}pct"] = {
+            "sigma": sigma,
+            "hidden_steps_evaluated": len(errors),
+            "mae_mm": round(float(np.mean(errors)), 4),
+            "max_error_mm": round(float(np.max(errors)), 4),
+        }
+
+    out_path = config.RESULTS_DIR / "moisture_estimator_noisy.json"
+    out_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print(f"Saved {out_path}: {results}")
+    return results
+
+
 def main() -> int:
     evaluate_moisture_estimator()
+    evaluate_moisture_estimator_noisy()
     return 0
 
 

@@ -32,6 +32,7 @@ def run_terrain_effect_study(n_plots: int = 200) -> pd.DataFrame:
         fert = fertilizer_advice(
             "potato", N=n_val, P=p_val, K=k_val, slope_class=s_class, forecast=5.0
         )
+        # Total irrigation minutes are chosen by the learned DQN; splitting >=20 min into 2 bursts on steep slopes is rule-based.
         irrig = irrigation_advice(
             moisture=moist,
             forecast={"rain_24h_mm": 0.0, "rain_72h_mm": 0.0, "et0_mm": 4.0},

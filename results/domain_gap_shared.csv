@@ -1,0 +1,8 @@
+regime,hill_fraction_pct,n_shared_crops,accuracy,macro_f1
+lowland_only,0,10,0.6957,0.7425
+lowland_plus_all_hill,100,10,0.942,0.9333
+transfer_finetune_0pct,0,10,0.6957,0.7425
+transfer_finetune_5pct,5,10,0.7536,0.6112
+transfer_finetune_10pct,10,10,0.9275,0.913
+transfer_finetune_20pct,20,10,0.8696,0.7868
+transfer_finetune_50pct,50,10,0.8841,0.8332

@@ -7,7 +7,7 @@
 ---
 
 ## 1. Abstract
-Hill farmers face steep slopes, rapid temperature drops with altitude, soil erosion, and unreliable rural internet. HillAgri Advisor is a software-only decision-support web application tailored for hilly regions. Using plot coordinates, elevation, slope, and soil test values (N, P, K, pH), it provides: (1) 32-crop recommendation (Random Forest achieving 94.70% accuracy and 0.9581 macro F1 across 5-fold CV), (2) slope-aware Deep Q-Network (DQN) irrigation scheduling (saving 66.26% simulated water vs. a fixed timer across 5 seeds), (3) fertilizer dose regression (XGBoost R2 = 0.9992), (4) plain-language SHAP explanations, and (5) frost, heavy-rain, and erosion alerts. The Flask web app works offline using local Bootstrap/Chart.js assets, SQLite caching, and a backup rainfall classifier (0.8874 ROC-AUC).
+Hill farmers face steep slopes, rapid temperature drops with altitude, soil erosion, and unreliable rural internet. HillAgri Advisor is a software-only decision-support web application tailored for hilly regions. Using plot coordinates, elevation, slope, and soil test values (N, P, K, pH), it provides: (1) 32-crop recommendation (Random Forest achieving 94.70% accuracy and 0.9581 macro F1 across 5-fold CV), (2) slope-aware Deep Q-Network (DQN) irrigation scheduling (saving 29.59% +/- 17.70% simulated water vs. the threshold+rain-skip rule with 0.57 +/- 1.27 vs. 0.00 stress days, and 66.26% +/- 8.48% vs. a fixed timer across 5 seeds), (3) fertilizer dose regression (XGBoost R2 = 0.9992), (4) plain-language SHAP explanations, and (5) frost, heavy-rain, and erosion alerts. The Flask web app works offline using local Bootstrap/Chart.js assets, SQLite caching, and a backup rainfall classifier (0.8874 ROC-AUC).
 
 ## 2. Introduction & Problem Statement
 Standard smart-agriculture tools are built for flat plains and fail on hills because they ignore elevation lapse rates (-6.5 C/km), slope runoff, and hill crops such as tea, cardamom, potato, carrot, cabbage, and spices. Our earlier IEEE design paper was rejected mainly because it lacked measured experimental results. This project implements the complete software pipeline and produces reproducible, honest benchmarks for every module.
@@ -54,8 +54,8 @@ Standard smart-agriculture tools are built for flat plains and fail on hills bec
 | Crop Ablation (Terrain vs. No Terrain) | Macro F1 Delta | +0.0130 (p = 0.0104) |
 | Domain Gap (Lowland-only vs. Joint Hill) | Accuracy on Hills (>=1000 m) | 10.15% -> 88.34% |
 | Backup Rain Classifier (XGBoost, 2023–2024 test) | ROC-AUC / Accuracy | 0.8874 / 82.01% |
-| DQN Irrigation (5 Seeds, 2023–2024 test) | Water Saving vs. Timer / Reward | 66.26% / -45.90 vs. -137.10 |
-| Sensitivity (+/-50% rho_s, +/-10% eta) | Water Saving Range | 71.53% to 77.22% |
+| DQN Irrigation (5 Seeds, 2023–2024 test) | Saving vs. Threshold+RainRule / Timer | 29.59% +/- 17.70% (0.57 vs. 0.00 stress days) / 66.26% +/- 8.48% |
+| Sensitivity (+/-50% rho_s, +/-10% eta, 5 seeds) | Saving Range vs. Threshold+RainRule / Timer | 20.48%–35.87% / 56.44%–70.07% |
 | Fertilizer Surrogate (XGBoost, 20k rows) | Holdout R2 / CV MAE | 0.9992 / 0.858 kg/ha |
 | API Caching (SQLite vs. Live Open-Meteo) | Mean Latency | 1.89 ms vs. 942.77 ms |
 

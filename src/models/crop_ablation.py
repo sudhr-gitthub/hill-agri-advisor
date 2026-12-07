@@ -36,6 +36,7 @@ def _eval_tree_alone(df: pd.DataFrame, model_kind: str) -> tuple[list[float], li
                 n_jobs=1,
             )
         else:
+            # Note: 300 trees matches the 300-tree meta-learner (gives 0.9595 F1 vs 0.9581 for 200 trees in crop_baselines.py)
             clf = RandomForestClassifier(n_estimators=300, random_state=config.SEED, n_jobs=1)
         clf.fit(X_tr, y[tr_idx])
         preds = clf.predict(X_va)

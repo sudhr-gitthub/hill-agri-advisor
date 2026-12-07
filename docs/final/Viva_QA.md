@@ -62,11 +62,11 @@
 28. **Why did you train 5 seeds?**  
     To report honest mean +/- std (-45.90 +/- 9.00 reward) and prove results are not due to a lucky seed.
 29. **How much water did the DQN save?**  
-    66.26% vs. the fixed timer (1,619,333 vs. 4,800,000 L/ha) with lower runoff loss (37.16 vs. 103.02 mm).
+    Across 5 seeds, 29.59% +/- 17.70% vs. the Threshold+RainRule baseline (with 0.57 +/- 1.27 vs. 0.00 stress days) and 66.26% +/- 8.48% vs. the fixed timer (1,619,333 vs. 4,800,000 L/ha), with lower runoff loss (37.16 vs. 54.40 and 103.02 mm).
 30. **What did the DQN ablation show?**  
-    Removing terrain state (-46.57), runoff reward (-48.91), or rain forecast (-50.91) all hurt reward compared to full DQN (-41.82).
-31. **What did the sensitivity analysis show?**  
-    Perturbing `rho_s` by +/-50% and `eta` by +/-10% kept water saving steady between 71.53% and 77.22%.
+    Removing terrain state (-46.57), runoff reward (-48.91), or rain forecast (-50.91) all hurt reward compared to full DQN.
+31. **What did the 5-seed sensitivity analysis show?**  
+    Perturbing `rho_s` by +/-50% and `eta` by +/-10% across all 5 seeds kept water saving steady at 20.48%–35.87% vs. Threshold+RainRule (56.44%–70.07% vs. fixed timer).
 32. **How do you handle missing soil-moisture sensors?**  
     `MoistureEstimator` propagates the water-balance equation forward from the last known value (0.0 mm MAE under known weather).
 

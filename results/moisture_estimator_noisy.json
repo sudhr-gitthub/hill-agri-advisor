@@ -1,0 +1,23 @@
+{
+  "hidden_fraction": 0.3,
+  "noise_levels": {
+    "10pct": {
+      "sigma": 0.1,
+      "hidden_steps_evaluated": 387,
+      "mae_mm": 0.4113,
+      "max_error_mm": 2.4241
+    },
+    "30pct": {
+      "sigma": 0.3,
+      "hidden_steps_evaluated": 387,
+      "mae_mm": 1.2125,
+      "max_error_mm": 7.2153
+    },
+    "50pct": {
+      "sigma": 0.5,
+      "hidden_steps_evaluated": 387,
+      "mae_mm": 1.9513,
+      "max_error_mm": 11.1134
+    }
+  }
+}

@@ -1,5 +1,5 @@
 variant,water_l_ha_mean,stress_days_mean,runoff_loss_mm_mean,reward_mean,reward_std
-full_dqn,1431333.3,1.49,32.02,-41.82,0.75
-no_terrain_state,1654333.3,0.29,39.16,-46.57,13.59
-no_runoff_reward,1747000.0,0.12,41.54,-48.91,11.1
-no_rain_forecast,1793333.3,1.03,40.76,-50.91,8.05
+full_dqn,1619333.3,0.57,37.16,-45.9,9.0
+no_terrain_state,1704666.7,0.02,40.31,-47.62,10.57
+no_runoff_reward,1637333.3,1.27,39.77,-49.03,8.93
+no_rain_forecast,1743333.3,0.34,39.79,-48.61,6.01
