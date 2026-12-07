@@ -1,0 +1,16 @@
+{
+  "weather_forecast": {
+    "n_calls": 30,
+    "live_mean_ms": 942.77,
+    "live_p95_ms": 986.27,
+    "cache_mean_ms": 1.89,
+    "cache_p95_ms": 2.97
+  },
+  "elevation_and_slope": {
+    "n_calls": 30,
+    "live_mean_ms": 951.56,
+    "live_p95_ms": 993.86,
+    "cache_mean_ms": 1.74,
+    "cache_p95_ms": 2.32
+  }
+}

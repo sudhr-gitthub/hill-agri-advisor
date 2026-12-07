@@ -1,0 +1,5 @@
+policy,water_l_ha_mean,water_l_ha_std,stress_days_mean,stress_days_std,pump_minutes_mean,pump_minutes_std,runoff_loss_mm_mean,runoff_loss_mm_std,reward_mean,reward_std,water_saving_vs_timer_pct
+Fixed_Timer_20min_3d,4800000.0,0.0,0.0,0.0,800.0,0.0,103.02,0.0,-137.1,0.0,0.0
+Moisture_Threshold,2300000.0,0.0,0.0,0.0,383.3,0.0,54.4,0.0,-63.24,0.0,52.08
+Threshold_Plus_RainRule,2300000.0,0.0,0.0,0.0,383.3,0.0,54.4,0.0,-63.24,0.0,52.08
+DQN_5Seeds,1619333.3,407024.4,0.57,1.27,269.9,67.8,37.16,9.97,-45.9,9.0,66.26

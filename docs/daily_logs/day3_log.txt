@@ -1,0 +1,49 @@
+PROJECT DAILY LOG - DAY 3
+Date and time completed: 2026-12-07 19:38 IST
+Today's goal: Build cached Open-Meteo weather and elevation/slope APIs with latency measurement, train the backup rain-tomorrow classifier, implement the slope-aware soil-water simulator and MoistureEstimator, train the 5-seed DQN irrigation agent, evaluate against baselines, run ablation and sensitivity analyses, and build irrigation_service.py.
+
+What was done (numbered list, plain English):
+1. Built `src/services/cache.py` (SQLite `api_cache`), `src/services/elevation_api.py` (Open-Meteo Elevation + 100 m 4-neighbour Horn-style slope + manual fallback), and `src/services/weather_api.py` (7-day Open-Meteo forecast with plot elevation downscaling and 2 retries). Verified stale-cache fallback via monkeypatch tests in `tests/test_api_cache.py` and measured live vs. cache latency (`results/api_latency.json`).
+2. Built `src/models/rain_model.py` using 2015-2022 NASA POWER hill-location history to train Logistic Regression, Random Forest, and XGBoost (tested on 2023-2024 against a persistence baseline; `results/rain_model.csv`, `models/rain_model.joblib`).
+3. Implemented `src/models/irrigation_env.py` with the FAO-56 Hargreaves ET0 equation, FAO-56 crop coefficients (`potato`, `cabbage`, `tea`, `maize`), slope-class + heavy-rain runoff (`rho_s`), drainage, and `MoistureEstimator` (evaluated with 30% hidden moisture readings in `results/moisture_estimator.json`). Documented all calibration sources and assumptions in `docs/SOURCES.md`.
+4. Trained the PyTorch CPU DQN agent across 5 seeds (42-46) in `src/models/dqn_agent.py` (2x128 MLP, gamma=0.95, lr=1e-3, 50k replay buffer, target update every 200 steps), saving `results/dqn_training_log.csv`, `results/figures/dqn_learning_curve.png`, and `models/dqn_best.pt`.
+5. Evaluated Fixed Timer (20 min every 3 days), Moisture Threshold, Threshold + Rain Rule, and 5-seed DQN on 2023-2024 test episodes across all 6 hill locations and 3 slope classes (`src/models/irrigation_baselines.py`, `results/irrigation_results.csv`, `results/figures/irrigation_comparison.png`).
+6. Ran 5-seed irrigation ablation (`full_dqn`, `no_terrain_state`, `no_runoff_reward`, `no_rain_forecast` in `results/irrigation_ablation.csv`) and +/-50% `rho_s` / +/-10% `eta` sensitivity analysis (`results/sensitivity.csv`, `results/sensitivity_summary.txt`).
+7. Built `src/services/irrigation_service.py` combining the >=10 mm rain-skip rule, `MoistureEstimator`, DQN policy, and steep-slope burst splitting, with unit tests in `tests/test_irrigation_service.py`.
+
+Files created or changed:
+- `src/services/cache.py`, `src/services/elevation_api.py`, `src/services/weather_api.py`, `src/services/measure_latency.py`, `src/services/irrigation_service.py`
+- `src/models/rain_model.py`, `src/models/irrigation_env.py`, `src/models/dqn_agent.py`, `src/models/irrigation_baselines.py`, `src/models/irrigation_ablation.py`
+- `tests/test_api_cache.py`, `tests/test_irrigation_service.py`
+- `models/rain_model.joblib`, `models/dqn_best.pt`
+- `results/api_latency.json`, `results/rain_model.csv`, `results/moisture_estimator.json`, `results/dqn_training_log.csv`, `results/irrigation_results.csv`, `results/irrigation_ablation.csv`, `results/sensitivity.csv`, `results/sensitivity_summary.txt`
+- `results/figures/dqn_learning_curve.png`, `results/figures/irrigation_comparison.png`
+- `docs/SOURCES.md`, `docs/daily_logs/day3_log.txt`, `docs/notes/day3_notes.md`, `docs/notes/day3_notes.docx`, `README.md`, `PROGRESS.md`
+
+How it was checked (commands run and what they printed):
+- `.\.venv\Scripts\python.exe -m src.services.measure_latency` -> Saved `results/api_latency.json`
+- `.\.venv\Scripts\python.exe -m src.models.rain_model` -> Saved `results/rain_model.csv` and `models/rain_model.joblib`
+- `.\.venv\Scripts\python.exe -m src.models.irrigation_env` -> Saved `results/moisture_estimator.json`
+- `.\.venv\Scripts\python.exe -m src.models.dqn_agent` -> Saved `results/dqn_training_log.csv`, `results/figures/dqn_learning_curve.png`, `models/dqn_best.pt`
+- `.\.venv\Scripts\python.exe -m src.models.irrigation_baselines` -> Saved `results/irrigation_results.csv` and `results/figures/irrigation_comparison.png`
+- `.\.venv\Scripts\python.exe -m src.models.irrigation_ablation` -> Saved `results/irrigation_ablation.csv`, `results/sensitivity.csv`, `results/sensitivity_summary.txt`
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (27 passed)`, `[PASS] placeholder_scan (41 Python files checked)`, `[PASS] results_refs`
+
+Results obtained (real numbers copied from results/ files):
+- `results/api_latency.json`: weather_forecast live_mean=942.77 ms (p95=986.27 ms) vs. cache_mean=1.89 ms (p95=2.97 ms); elevation_and_slope live_mean=951.56 ms vs. cache_mean=1.74 ms.
+- `results/rain_model.csv`: Persistence Acc=0.8119, F1=0.7051, AUC=0.7835; LogisticRegression AUC=0.8667; RandomForest AUC=0.8847; XGBoost Acc=0.8201, F1=0.7103, AUC=0.8874.
+- `results/moisture_estimator.json`: 30% hidden moisture steps (364 steps), MAE = 0.0 mm under known weather.
+- `results/dqn_training_log.csv` & `models/dqn_best.pt`: Best validation reward = -31.08 (seed 43).
+- `results/irrigation_results.csv` (2023-2024 test episodes):
+  - `Fixed_Timer_20min_3d`: water=4,800,000 L/ha, stress=0.00 days, runoff=103.02 mm, reward=-137.10, saving=0.00%
+  - `Moisture_Threshold` / `Threshold_Plus_RainRule`: water=2,300,000 L/ha, stress=0.00 days, runoff=54.40 mm, reward=-63.24, saving=52.08%
+  - `DQN_5Seeds`: water=1,619,333.3 +/- 407,024.4 L/ha, stress=0.57 +/- 1.27 days, runoff=37.16 +/- 9.97 mm, reward=-45.90 +/- 9.00, saving=66.26% vs. timer.
+  Honest comparison: The 5-seed DQN beat all 3 baselines on reward (-45.90 vs. -63.24) and runoff loss (37.16 mm vs. 54.40 mm), saving 66.26% water vs. the fixed timer with 0.57 stress days.
+- `results/irrigation_ablation.csv`: full_dqn=-41.82 +/- 0.75; no_terrain_state=-46.57 +/- 13.59; no_runoff_reward=-48.91 +/- 11.10; no_rain_forecast=-50.91 +/- 8.05.
+- `results/sensitivity.csv`: Best DQN water saving vs. timer stays between 71.53% and 77.22% (baseline 75.07%) across +/-50% `rho_s` and +/-10% `eta`.
+
+Problems faced and how they were solved:
+- None; all Day 3 modules, trainings, evaluations, and 27 unit tests ran cleanly on the first pass.
+
+Pending work / plan for the next day:
+- Day 4: Train fertilizer regression model, implement plain-language SHAP explanations (`shap_utils.py`, `plain_words.py`), build hill-specific alerts (`alerts.py`), and unify the end-to-end advisory pipeline (`advisory.py`).

@@ -37,4 +37,12 @@ python -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m src.models.domain_gap
 .\.venv\Scripts\python.exe -m src.models.train_final_crop
 .\.venv\Scripts\python.exe -m src.models.location_check
+
+# Day 3 API latency, rain model, DQN irrigation, and ablation/sensitivity
+.\.venv\Scripts\python.exe -m src.services.measure_latency
+.\.venv\Scripts\python.exe -m src.models.rain_model
+.\.venv\Scripts\python.exe -m src.models.irrigation_env
+.\.venv\Scripts\python.exe -m src.models.dqn_agent
+.\.venv\Scripts\python.exe -m src.models.irrigation_baselines
+.\.venv\Scripts\python.exe -m src.models.irrigation_ablation
 ```

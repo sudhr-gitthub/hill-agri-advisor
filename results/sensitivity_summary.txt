@@ -1,0 +1,4 @@
+SIMULATOR SENSITIVITY SUMMARY (Reviewer R6)
+- Baseline water saving vs fixed timer: 75.07%
+- Across +/-50% runoff (rho_s) and +/-10% efficiency (eta) perturbations, water saving stays between 71.53% and 77.22%.
+- Conclusion: The learned DQN policy's relative water saving is robust to plausible parameter uncertainty.

@@ -20,4 +20,15 @@
 - [x] Task 6: Real-climate plausibility check (`results/location_crops.csv`) — 2026-12-07 19:13 IST
 - [x] Task 7: Final model & `crop_service.py` (`models/`, `models/crop_model_card.json`, `src/services/crop_service.py`, `tests/test_crop_service.py`) — 2026-12-07 19:13 IST
 - [x] Task 8: Day 2 documentation (`day2_log.txt`, `day2_notes.md`, `day2_notes.docx`, `README.md`, `PROGRESS.md`) — 2026-12-07 19:17 IST
-- [ ] Day 2 Acceptance Checks & GitHub Push
+- [x] Day 2 Acceptance Checks & GitHub Push (local commit `d09793c`; push deferred pending user GitHub login) — 2026-12-07 19:17 IST
+
+## Day 3 — Weather APIs, rain model, slope-aware irrigation simulator, DQN
+- [x] Task 1: API layer with caching & latency (`src/services/cache.py`, `elevation_api.py`, `weather_api.py`, `results/api_latency.json`, tests) — 2026-12-07 19:18 IST
+- [x] Task 2: Rain prediction model (`src/models/rain_model.py`, `results/rain_model.csv`) — 2026-12-07 19:19 IST
+- [x] Task 3: Soil-water simulator & MoistureEstimator (`src/models/irrigation_env.py`, `results/moisture_estimator.json`, `docs/SOURCES.md`) — 2026-12-07 19:19 IST
+- [x] Task 4: DQN irrigation agent (`src/models/dqn_agent.py`, `results/dqn_training_log.csv`, `results/figures/dqn_learning_curve.png`, `models/dqn_best.pt`) — 2026-12-07 19:21 IST
+- [x] Task 5: Irrigation baselines & evaluation (`src/models/irrigation_baselines.py`, `results/irrigation_results.csv`, charts) — 2026-12-07 19:23 IST
+- [x] Task 6: Irrigation ablation & sensitivity (`results/irrigation_ablation.csv`, `results/sensitivity.csv`, `results/sensitivity_summary.txt`) — 2026-12-07 19:35 IST
+- [x] Task 7: Policy service (`src/services/irrigation_service.py`, tests) — 2026-12-07 19:37 IST
+- [x] Task 8: Day 3 documentation (`day3_log.txt`, `day3_notes.md`, `day3_notes.docx`, `README.md`, `PROGRESS.md`) — 2026-12-07 19:38 IST
+- [ ] Day 3 Acceptance Checks & GitHub Push

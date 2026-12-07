@@ -19,3 +19,9 @@ All datasets, external APIs, and agronomic reference ranges used in HillAgri Adv
 - **Ginger (*Zingiber officinale*):** ICAR-Indian Institute of Spices Research (IISR) — https://www.spices.res.in/sites/default/files/Ginger.pdf
 - **Turmeric (*Curcuma longa*):** Spices Board of India — https://www.indianspices.com/sites/default/files/turmeric_pop.pdf
 - **Black Pepper (*Piper nigrum*):** Spices Board of India — https://www.indianspices.com/sites/default/files/black_pepper_pop.pdf
+
+## 3. Soil-Water Simulator & Irrigation Parameters (Reviewer R6)
+- **FAO-56 Reference Evapotranspiration (Hargreaves Eq. 52) & Crop Coefficients (`Kc` for potato, cabbage, tea, maize):** Allen et al., FAO Irrigation and Drainage Paper 56 — https://www.fao.org/3/x0490e/x0490e0b.htm
+- **Soil Root-Zone Bounds (`wilting_point_mm=40`, `field_capacity_mm=100`, `saturation_mm=130` for 400 mm hill loam):** Assumption calibrated to typical sandy-loam/clay-loam available water capacity (~150 mm/m).
+- **Slope Runoff Coefficients (`gentle=0.10`, `moderate=0.25`, `steep=0.40`, `+0.15` for `P > 25 mm`):** Assumption based on USDA-SCS runoff curve number principles for terraced/sloping hill plots.
+- **Irrigation Efficiency (`eta=0.85`) & Pump Rate (`0.6 mm/min`):** Assumption for micro-sprinkler/drip hill irrigation bursts.

@@ -1,0 +1,5 @@
+model,accuracy,f1,roc_auc
+Persistence,0.8119,0.7051,0.7835
+LogisticRegression,0.8119,0.6786,0.8667
+RandomForest,0.818,0.6991,0.8847
+XGBoost,0.8201,0.7103,0.8874
