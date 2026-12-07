@@ -1,0 +1,85 @@
+location_id,location_name,elevation_m,month,temp_raw_c,temp_corrected_c,humidity_pct,monthly_rain_mm,top1_crop,top1_prob,top2_crop,top2_prob,top3_crop,top3_prob
+coimbatore,Coimbatore,431.0,1,22.56,22.56,71.7,22.6,jute,0.275,maize,0.21,banana,0.175
+coimbatore,Coimbatore,431.0,2,24.8,24.8,58.2,6.3,muskmelon,0.3,watermelon,0.175,jute,0.135
+coimbatore,Coimbatore,431.0,3,27.63,27.63,54.0,27.8,jute,0.225,banana,0.21,papaya,0.165
+coimbatore,Coimbatore,431.0,4,28.77,28.77,61.3,56.9,jute,0.295,rice,0.195,coffee,0.13
+coimbatore,Coimbatore,431.0,5,26.68,26.68,76.7,141.2,rice,0.295,jute,0.235,garden peas,0.185
+coimbatore,Coimbatore,431.0,6,24.84,24.84,82.3,130.1,rice,0.425,garden peas,0.18,jute,0.095
+coimbatore,Coimbatore,431.0,7,24.11,24.11,84.2,172.5,rice,0.41,garden peas,0.14,jute,0.11
+coimbatore,Coimbatore,431.0,8,24.09,24.09,84.9,168.2,rice,0.41,garden peas,0.14,jute,0.11
+coimbatore,Coimbatore,431.0,9,24.07,24.07,84.9,145.5,rice,0.41,garden peas,0.175,jute,0.11
+coimbatore,Coimbatore,431.0,10,24.06,24.06,84.3,177.1,rice,0.405,garden peas,0.14,jute,0.11
+coimbatore,Coimbatore,431.0,11,23.28,23.28,84.3,137.9,rice,0.41,garden peas,0.175,jute,0.105
+coimbatore,Coimbatore,431.0,12,22.48,22.48,82.0,61.4,rice,0.67,jute,0.14,papaya,0.095
+ooty,Ooty,2236.0,1,21.36,10.07,69.4,19.5,maize,0.31,garden peas,0.205,coffee,0.095
+ooty,Ooty,2236.0,2,23.46,12.17,56.5,5.7,maize,0.205,garden peas,0.2,muskmelon,0.105
+ooty,Ooty,2236.0,3,26.24,14.95,51.8,24.4,maize,0.285,garden peas,0.2,coffee,0.11
+ooty,Ooty,2236.0,4,27.73,16.45,57.7,49.4,coffee,0.26,garden peas,0.195,maize,0.175
+ooty,Ooty,2236.0,5,25.8,14.52,74.2,135.1,garden peas,0.545,carrot,0.1,cauliflower,0.085
+ooty,Ooty,2236.0,6,23.88,12.59,79.4,92.7,garden peas,0.545,cauliflower,0.08,carrot,0.07
+ooty,Ooty,2236.0,7,23.24,11.95,81.0,118.2,garden peas,0.53,cauliflower,0.095,carrot,0.085
+ooty,Ooty,2236.0,8,23.29,12.0,81.6,127.7,garden peas,0.53,cauliflower,0.095,carrot,0.075
+ooty,Ooty,2236.0,9,23.21,11.92,81.9,119.4,garden peas,0.525,cauliflower,0.095,carrot,0.08
+ooty,Ooty,2236.0,10,23.03,11.75,82.4,145.8,garden peas,0.53,cauliflower,0.085,carrot,0.08
+ooty,Ooty,2236.0,11,22.07,10.78,82.9,117.2,garden peas,0.52,cauliflower,0.09,carrot,0.08
+ooty,Ooty,2236.0,12,21.27,9.99,80.1,56.4,rice,0.215,garden peas,0.205,maize,0.125
+coonoor,Coonoor,1830.0,1,21.36,12.71,69.4,19.5,maize,0.31,garden peas,0.205,coffee,0.095
+coonoor,Coonoor,1830.0,2,23.46,14.81,56.5,5.7,maize,0.205,garden peas,0.2,muskmelon,0.105
+coonoor,Coonoor,1830.0,3,26.24,17.59,51.8,24.4,maize,0.3,garden peas,0.19,coffee,0.11
+coonoor,Coonoor,1830.0,4,27.73,19.09,57.7,49.4,coffee,0.335,maize,0.205,rice,0.065
+coonoor,Coonoor,1830.0,5,25.8,17.16,74.2,135.1,garden peas,0.535,carrot,0.12,cauliflower,0.105
+coonoor,Coonoor,1830.0,6,23.88,15.23,79.4,92.7,garden peas,0.545,cauliflower,0.085,carrot,0.085
+coonoor,Coonoor,1830.0,7,23.24,14.59,81.0,118.2,garden peas,0.53,cauliflower,0.1,carrot,0.1
+coonoor,Coonoor,1830.0,8,23.29,14.64,81.6,127.7,garden peas,0.53,cauliflower,0.1,carrot,0.09
+coonoor,Coonoor,1830.0,9,23.21,14.56,81.9,119.4,garden peas,0.525,cauliflower,0.1,carrot,0.095
+coonoor,Coonoor,1830.0,10,23.03,14.39,82.4,145.8,garden peas,0.53,carrot,0.1,cauliflower,0.09
+coonoor,Coonoor,1830.0,11,22.07,13.42,82.9,117.2,garden peas,0.52,cauliflower,0.095,carrot,0.095
+coonoor,Coonoor,1830.0,12,21.27,12.63,80.1,56.4,rice,0.215,garden peas,0.205,maize,0.125
+kodaikanal,Kodaikanal,2085.0,1,21.19,10.89,77.4,30.1,garden peas,0.205,maize,0.16,coffee,0.11
+kodaikanal,Kodaikanal,2085.0,2,22.96,12.66,66.4,6.8,maize,0.215,garden peas,0.205,muskmelon,0.105
+kodaikanal,Kodaikanal,2085.0,3,25.9,15.6,58.6,25.6,maize,0.3,garden peas,0.2,coffee,0.105
+kodaikanal,Kodaikanal,2085.0,4,27.6,17.29,61.0,68.5,coffee,0.22,garden peas,0.22,maize,0.18
+kodaikanal,Kodaikanal,2085.0,5,26.38,16.08,71.8,127.3,garden peas,0.54,carrot,0.12,cauliflower,0.09
+kodaikanal,Kodaikanal,2085.0,6,24.52,14.22,75.7,92.1,garden peas,0.545,cauliflower,0.085,carrot,0.085
+kodaikanal,Kodaikanal,2085.0,7,24.0,13.69,75.6,114.8,garden peas,0.545,carrot,0.105,cauliflower,0.095
+kodaikanal,Kodaikanal,2085.0,8,23.93,13.63,77.3,135.8,garden peas,0.545,carrot,0.12,cauliflower,0.09
+kodaikanal,Kodaikanal,2085.0,9,23.74,13.44,79.4,133.2,garden peas,0.545,carrot,0.11,cauliflower,0.09
+kodaikanal,Kodaikanal,2085.0,10,23.38,13.08,83.1,203.9,garden peas,0.46,cauliflower,0.125,carrot,0.105
+kodaikanal,Kodaikanal,2085.0,11,22.25,11.95,86.4,171.0,garden peas,0.45,cauliflower,0.125,carrot,0.105
+kodaikanal,Kodaikanal,2085.0,12,21.46,11.16,85.3,82.1,garden peas,0.355,rice,0.16,cauliflower,0.075
+yercaud,Yercaud,1412.0,1,22.85,16.92,69.5,8.9,maize,0.22,garden peas,0.18,coffee,0.095
+yercaud,Yercaud,1412.0,2,25.06,19.13,57.9,3.4,maize,0.245,muskmelon,0.14,coffee,0.105
+yercaud,Yercaud,1412.0,3,28.34,22.41,49.5,14.8,maize,0.315,coffee,0.155,watermelon,0.12
+yercaud,Yercaud,1412.0,4,30.46,24.53,51.0,44.4,coffee,0.41,maize,0.165,banana,0.07
+yercaud,Yercaud,1412.0,5,28.89,22.96,65.6,143.3,garden peas,0.245,coffee,0.21,cauliflower,0.15
+yercaud,Yercaud,1412.0,6,27.11,21.19,69.4,73.5,coffee,0.335,maize,0.15,rice,0.12
+yercaud,Yercaud,1412.0,7,26.66,20.73,70.3,90.4,coffee,0.215,garden peas,0.175,cauliflower,0.125
+yercaud,Yercaud,1412.0,8,26.48,20.55,72.8,126.8,garden peas,0.27,cauliflower,0.195,rice,0.105
+yercaud,Yercaud,1412.0,9,25.9,19.98,76.0,127.3,garden peas,0.295,cauliflower,0.185,rice,0.12
+yercaud,Yercaud,1412.0,10,25.06,19.13,79.3,145.9,garden peas,0.32,cauliflower,0.18,rice,0.115
+yercaud,Yercaud,1412.0,11,23.65,17.72,81.8,101.3,garden peas,0.485,cauliflower,0.105,rice,0.1
+yercaud,Yercaud,1412.0,12,22.66,16.73,79.1,47.2,garden peas,0.185,rice,0.14,coffee,0.13
+kolli_hills,Kolli Hills,1093.0,1,24.41,20.56,70.9,20.7,maize,0.31,banana,0.14,coffee,0.115
+kolli_hills,Kolli Hills,1093.0,2,26.42,22.57,60.7,5.3,muskmelon,0.215,maize,0.185,coffee,0.12
+kolli_hills,Kolli Hills,1093.0,3,29.63,25.78,52.3,15.8,maize,0.325,coffee,0.175,banana,0.105
+kolli_hills,Kolli Hills,1093.0,4,31.67,27.82,53.1,40.6,coffee,0.365,maize,0.13,banana,0.11
+kolli_hills,Kolli Hills,1093.0,5,30.22,26.36,64.4,99.2,garden peas,0.255,coffee,0.225,cauliflower,0.11
+kolli_hills,Kolli Hills,1093.0,6,28.72,24.87,66.7,54.0,coffee,0.35,maize,0.14,rice,0.125
+kolli_hills,Kolli Hills,1093.0,7,28.32,24.46,66.8,63.3,coffee,0.35,maize,0.14,rice,0.135
+kolli_hills,Kolli Hills,1093.0,8,28.12,24.26,68.9,88.8,coffee,0.295,garden peas,0.14,rice,0.11
+kolli_hills,Kolli Hills,1093.0,9,27.7,23.84,71.5,104.8,garden peas,0.26,cauliflower,0.13,coffee,0.125
+kolli_hills,Kolli Hills,1093.0,10,26.81,22.95,76.9,140.0,garden peas,0.265,rice,0.155,cauliflower,0.14
+kolli_hills,Kolli Hills,1093.0,11,25.25,21.4,81.7,128.8,garden peas,0.26,rice,0.205,cauliflower,0.15
+kolli_hills,Kolli Hills,1093.0,12,24.32,20.47,79.8,60.6,rice,0.35,coffee,0.09,cauliflower,0.09
+valparai,Valparai,1061.0,1,22.56,18.92,73.9,24.4,maize,0.32,banana,0.145,papaya,0.105
+valparai,Valparai,1061.0,2,24.72,21.08,60.8,7.8,maize,0.21,coffee,0.125,watermelon,0.11
+valparai,Valparai,1061.0,3,27.36,23.71,58.4,34.2,coffee,0.38,maize,0.15,banana,0.09
+valparai,Valparai,1061.0,4,28.13,24.48,66.5,77.6,coffee,0.35,maize,0.14,rice,0.135
+valparai,Valparai,1061.0,5,26.08,22.43,80.7,184.1,garden peas,0.23,rice,0.21,cauliflower,0.15
+valparai,Valparai,1061.0,6,24.26,20.61,86.8,200.7,garden peas,0.23,rice,0.205,cauliflower,0.165
+valparai,Valparai,1061.0,7,23.47,19.82,89.0,256.4,ginger,0.17,turmeric,0.15,tea,0.135
+valparai,Valparai,1061.0,8,23.45,19.8,89.4,237.4,garden peas,0.245,cauliflower,0.16,rice,0.15
+valparai,Valparai,1061.0,9,23.54,19.89,88.8,191.7,garden peas,0.245,rice,0.16,cauliflower,0.16
+valparai,Valparai,1061.0,10,23.73,20.09,87.1,237.4,garden peas,0.23,rice,0.21,cauliflower,0.16
+valparai,Valparai,1061.0,11,23.22,19.58,86.2,166.1,garden peas,0.25,rice,0.16,cauliflower,0.16
+valparai,Valparai,1061.0,12,22.57,18.93,83.6,69.0,rice,0.345,maize,0.105,tea,0.08

@@ -1,0 +1,50 @@
+PROJECT DAILY LOG - DAY 2
+Date and time completed: 2026-12-07 19:17 IST
+Today's goal: Build leak-free preprocessing, evaluate 6 baseline crop models across 3 regimes, train the terrain-aware stacked Bi-LSTM + tree ensemble, run ablation and lowland-to-hill domain-gap experiments, check real-climate plausibility across all 7 locations, and save the best crop model + crop_service.py.
+
+What was done (numbered list, plain English):
+1. Built `src/data/preprocess.py` with physical-limit filtering (0 rows dropped from the 3,700-row dataset), label encoding, and fold-safe `StandardScaler` fitting on training folds only.
+2. Evaluated 6 baseline classifiers (Logistic Regression, Decision Tree, Naive Bayes, SVM, Random Forest, XGBoost) using 5-fold stratified CV across three regimes: Kaggle-only base features, full 32-crop base features, and full 32-crop terrain features (`results/crop_baselines.csv`). Tuned Random Forest and XGBoost with 20-iteration `RandomizedSearchCV` (`results/crop_tuning.csv`) and saved `results/figures/crop_confusion.png`.
+3. Built `src/models/bilstm_stack.py` (PyTorch CPU): generated synthetic 7-day weather windows (documented in `docs/LIMITATIONS.md`), built `TerrainBiLSTMNet` where the Bi-LSTM weather branch and dense soil+terrain branch concatenate before the classifier, ran an 8-config tuning grid (`results/bilstm_tuning.csv`), and trained a 5-fold out-of-fold stacked meta-learner (XGBoost and Random Forest), saving `results/figures/bilstm_curve.png`.
+4. Ran the 5-fold ablation study (`src/models/crop_ablation.py`) comparing full stack, no-terrain stack, XGBoost/RandomForest without Bi-LSTM, and Bi-LSTM alone, with paired Wilcoxon and t-tests (`results/crop_ablation.csv`, `results/crop_ablation_summary.txt`).
+5. Ran the lowland-to-hill domain-gap experiment (`src/models/domain_gap.py`) testing lowland-only vs. lowland+all-hill vs. transfer fine-tuning at 0%, 5%, 10%, 20%, and 50% hill data (`results/domain_gap.csv`, `results/figures/domain_gap.png`).
+6. Selected the best model by 5-fold CV macro F1 (`RandomForest`, F1=0.9581, Acc=0.9470) in `src/models/train_final_crop.py`, saved `models/crop_recommender.joblib`, `models/crop_bilstm.pt`, and `models/crop_model_card.json`, and built `src/services/crop_service.py` with input validation and unit tests.
+7. Ran the real-climate plausibility check (`src/models/location_check.py`) using lapse-rate-corrected NASA POWER monthly averages for all 7 Tamil Nadu locations (`results/location_crops.csv`).
+
+Files created or changed:
+- `src/data/preprocess.py`, `src/models/crop_baselines.py`, `src/models/bilstm_stack.py`, `src/models/crop_ablation.py`, `src/models/domain_gap.py`, `src/models/train_final_crop.py`, `src/models/location_check.py`, `src/services/crop_service.py`
+- `tests/test_preprocess.py`, `tests/test_crop_service.py`
+- `models/crop_recommender.joblib`, `models/crop_bilstm.pt`, `models/crop_model_card.json`
+- `results/crop_baselines.csv`, `results/crop_tuning.csv`, `results/bilstm_tuning.csv`, `results/crop_ablation.csv`, `results/crop_ablation_summary.txt`, `results/domain_gap.csv`, `results/location_crops.csv`
+- `results/figures/crop_confusion.png`, `results/figures/bilstm_curve.png`, `results/figures/domain_gap.png`
+- `docs/LIMITATIONS.md`, `docs/daily_logs/day2_log.txt`, `docs/notes/day2_notes.md`, `docs/notes/day2_notes.docx`, `README.md`, `PROGRESS.md`
+
+How it was checked (commands run and what they printed):
+- `.\.venv\Scripts\python.exe -m src.models.crop_baselines` -> Saved `results/crop_baselines.csv`, `results/crop_tuning.csv`, `results/figures/crop_confusion.png`
+- `.\.venv\Scripts\python.exe -m src.models.bilstm_stack` -> Saved `results/bilstm_tuning.csv`, `results/figures/bilstm_curve.png`
+- `.\.venv\Scripts\python.exe -m src.models.crop_ablation` -> Saved `results/crop_ablation.csv` and `results/crop_ablation_summary.txt`
+- `.\.venv\Scripts\python.exe -m src.models.domain_gap` -> Saved `results/domain_gap.csv` and `results/figures/domain_gap.png`
+- `.\.venv\Scripts\python.exe -m src.models.train_final_crop` -> `Best model by 5-fold CV macro F1 on full+terrain: RandomForest (F1=0.9581, Acc=0.9470)`
+- `.\.venv\Scripts\python.exe -m src.models.location_check` -> Saved `results/location_crops.csv` (84 location-months)
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (22 passed)`, `[PASS] placeholder_scan (29 Python files checked)`, `[PASS] results_refs`
+
+Results obtained (real numbers copied from results/ files):
+- `results/crop_baselines.csv` (full_32_crops, terrain): RandomForest Acc=0.9470, Macro F1=0.9581; XGBoost Acc=0.9416, Macro F1=0.9531; SVM Acc=0.9249, Macro F1=0.9319; LogisticRegression Acc=0.9176, Macro F1=0.9241. (kaggle_only base: RandomForest Acc=0.9959, Macro F1=0.9959).
+- `results/crop_tuning.csv`: RandomForest best_macro_f1=0.9602; XGBoost best_macro_f1=0.9592.
+- `results/bilstm_tuning.csv`: Best grid config layers=3, units=32, dropout=0.2 (3-fold acc=0.8989, f1=0.9079).
+- `results/crop_ablation.csv`:
+  - `1_full_stack_bilstm_xgb`: Acc=0.9392 +/- 0.0063, Macro F1=0.9494 +/- 0.0057
+  - `2_stack_no_terrain_xgb`: Acc=0.9243 +/- 0.0057, Macro F1=0.9364 +/- 0.0046 (ttest p=0.0104)
+  - `3a_xgboost_no_bilstm`: Acc=0.9416 +/- 0.0048, Macro F1=0.9532 +/- 0.0041 (ttest p=0.0877)
+  - `3b_random_forest_no_bilstm`: Acc=0.9486 +/- 0.0051, Macro F1=0.9595 +/- 0.0039 (ttest p=0.0045)
+  - `4_bilstm_alone_terrain`: Acc=0.9151 +/- 0.0071, Macro F1=0.9242 +/- 0.0052
+  Honest finding: Terrain features improve F1 (+0.0130), while on static tabular rows with synthetic 7-day windows, the Bi-LSTM does not beat Random Forest alone.
+- `results/domain_gap.csv`: lowland_only Acc=0.1015 (F1=0.1405); transfer_finetune_5pct Acc=0.1598 (F1=0.2161); transfer_finetune_50pct Acc=0.3326 (F1=0.3375); lowland_plus_all_hill Acc=0.8834 (F1=0.8539).
+- `results/location_crops.csv`: Top-1 most frequent crops — Coimbatore (431 m): rice; Kolli Hills (1093 m): coffee; Coonoor, Kodaikanal, Ooty, Valparai, Yercaud: garden peas (cool hill crop).
+
+Problems faced and how they were solved:
+- `RandomizedSearchCV` and PyTorch CPU with multi-threading (`n_jobs=-1` / `torch.set_num_threads(4)`) caused severe Windows OpenMP contention. Solved by setting `n_jobs=1` and `torch.set_num_threads(1)`, which made folds run deterministically in ~9 seconds each.
+- `domain_gap.py` raised a `ValueError` on `train_test_split(..., stratify=...)` because one lowland crop had only 1 sample above 1000 m. Solved by filtering `hill_idx` to classes with >= 4 high-elevation samples.
+
+Pending work / plan for the next day:
+- Day 3: Train fertilizer regression model, build the slope-aware soil-water simulator (`irrigation_env.py`), train the DQN irrigation agent (`dqn_agent.py`), run irrigation baselines and sensitivity analysis, and build weather/elevation/cache services.

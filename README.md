@@ -29,4 +29,12 @@ python -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m src.data.nasa_power
 .\.venv\Scripts\python.exe -m src.data.hill_augment
 .\.venv\Scripts\python.exe -m src.data.eda
+
+# Day 2 crop recommendation training, ablation, and domain-gap experiments
+.\.venv\Scripts\python.exe -m src.models.crop_baselines
+.\.venv\Scripts\python.exe -m src.models.bilstm_stack
+.\.venv\Scripts\python.exe -m src.models.crop_ablation
+.\.venv\Scripts\python.exe -m src.models.domain_gap
+.\.venv\Scripts\python.exe -m src.models.train_final_crop
+.\.venv\Scripts\python.exe -m src.models.location_check
 ```

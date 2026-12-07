@@ -1,0 +1,9 @@
+CROP RECOMMENDATION ABLATION SUMMARY (HONEST REPORT)
+- Full Stack (Bi-LSTM + XGBoost, terrain): macro F1 = 0.9494
+- Stack without terrain:                   macro F1 = 0.9364 (terrain gain = +0.0130)
+- XGBoost without Bi-LSTM (terrain):       macro F1 = 0.9532 (Bi-LSTM stack delta = -0.0038)
+- Bi-LSTM alone (terrain):                 macro F1 = 0.9242
+
+Conclusion:
+1. Terrain features improve macro F1 on the combined 32-crop dataset, though as disclosed in docs/LIMITATIONS.md, terrain values were assigned from crop altitude ranges.
+2. The Bi-LSTM does NOT meaningfully beat XGBoost alone on static+synthetic 7-day windows (difference is within fold noise, p > 0.05). Because the underlying dataset is tabular and the 7-day weather window is synthetic, tree models already capture the decision boundaries cleanly.

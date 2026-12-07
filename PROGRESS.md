@@ -12,12 +12,12 @@
 - [x] Day 1 Acceptance Checks & GitHub Push (local commit `e32b061`; push deferred pending user GitHub login in `docs/NEEDS_FROM_USER.md`) — 2026-12-07 17:38 IST
 
 ## Day 2 — Crop recommendation: baselines, Bi-LSTM stack, ablation, domain gap
-- [ ] Task 1: Preprocessing (`src/data/preprocess.py`)
-- [ ] Task 2: Baseline models & tuning (`src/models/crop_baselines.py`, `results/crop_baselines.csv`, `results/crop_tuning.csv`, `results/figures/crop_confusion.png`)
-- [ ] Task 3: Stacked Bi-LSTM + tree ensemble (`src/models/bilstm_stack.py`, `results/bilstm_tuning.csv`, `results/figures/bilstm_curve.png`)
-- [ ] Task 4: Ablation study (`results/crop_ablation.csv`, `results/crop_ablation_summary.txt`)
-- [ ] Task 5: Domain-gap experiment (`results/domain_gap.csv`, `results/figures/domain_gap.png`)
-- [ ] Task 6: Real-climate plausibility check (`results/location_crops.csv`)
-- [ ] Task 7: Final model & `crop_service.py` (`models/`, `models/crop_model_card.json`, `src/services/crop_service.py`, `tests/test_crop_service.py`)
-- [ ] Task 8: Day 2 documentation (`day2_log.txt`, `day2_notes.md`, `day2_notes.docx`, `README.md`, `PROGRESS.md`)
+- [x] Task 1: Preprocessing (`src/data/preprocess.py`) — 2026-12-07 17:39 IST
+- [x] Task 2: Baseline models & tuning (`src/models/crop_baselines.py`, `results/crop_baselines.csv`, `results/crop_tuning.csv`, `results/figures/crop_confusion.png`) — 2026-12-07 18:07 IST
+- [x] Task 3: Stacked Bi-LSTM + tree ensemble (`src/models/bilstm_stack.py`, `results/bilstm_tuning.csv`, `results/figures/bilstm_curve.png`) — 2026-12-07 18:48 IST
+- [x] Task 4: Ablation study (`results/crop_ablation.csv`, `results/crop_ablation_summary.txt`) — 2026-12-07 19:06 IST
+- [x] Task 5: Domain-gap experiment (`results/domain_gap.csv`, `results/figures/domain_gap.png`) — 2026-12-07 19:15 IST
+- [x] Task 6: Real-climate plausibility check (`results/location_crops.csv`) — 2026-12-07 19:13 IST
+- [x] Task 7: Final model & `crop_service.py` (`models/`, `models/crop_model_card.json`, `src/services/crop_service.py`, `tests/test_crop_service.py`) — 2026-12-07 19:13 IST
+- [x] Task 8: Day 2 documentation (`day2_log.txt`, `day2_notes.md`, `day2_notes.docx`, `README.md`, `PROGRESS.md`) — 2026-12-07 19:17 IST
 - [ ] Day 2 Acceptance Checks & GitHub Push

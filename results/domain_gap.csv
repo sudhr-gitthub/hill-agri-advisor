@@ -1,0 +1,8 @@
+regime,hill_fraction_pct,accuracy,macro_f1
+lowland_only,0,0.1015,0.1405
+lowland_plus_all_hill,100,0.8834,0.8539
+transfer_finetune_0pct,0,0.1015,0.1405
+transfer_finetune_5pct,5,0.1598,0.2161
+transfer_finetune_10pct,10,0.1555,0.2124
+transfer_finetune_20pct,20,0.149,0.2003
+transfer_finetune_50pct,50,0.3326,0.3375
