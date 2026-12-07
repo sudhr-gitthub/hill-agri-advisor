@@ -1,0 +1,65 @@
+[
+  {
+    "id": "coimbatore",
+    "name": "Coimbatore",
+    "lat": 11.0168,
+    "lon": 76.9558,
+    "district": "Coimbatore",
+    "elevation_m": 431.0,
+    "type": "plain"
+  },
+  {
+    "id": "ooty",
+    "name": "Ooty",
+    "lat": 11.4064,
+    "lon": 76.6932,
+    "district": "Nilgiris",
+    "elevation_m": 2236.0,
+    "type": "hill"
+  },
+  {
+    "id": "coonoor",
+    "name": "Coonoor",
+    "lat": 11.353,
+    "lon": 76.7959,
+    "district": "Nilgiris",
+    "elevation_m": 1830.0,
+    "type": "hill"
+  },
+  {
+    "id": "kodaikanal",
+    "name": "Kodaikanal",
+    "lat": 10.2381,
+    "lon": 77.4892,
+    "district": "Dindigul",
+    "elevation_m": 2085.0,
+    "type": "hill"
+  },
+  {
+    "id": "yercaud",
+    "name": "Yercaud",
+    "lat": 11.7753,
+    "lon": 78.2092,
+    "district": "Salem",
+    "elevation_m": 1412.0,
+    "type": "hill"
+  },
+  {
+    "id": "kolli_hills",
+    "name": "Kolli Hills",
+    "lat": 11.2467,
+    "lon": 78.3367,
+    "district": "Namakkal",
+    "elevation_m": 1093.0,
+    "type": "hill"
+  },
+  {
+    "id": "valparai",
+    "name": "Valparai",
+    "lat": 10.327,
+    "lon": 76.951,
+    "district": "Coimbatore",
+    "elevation_m": 1061.0,
+    "type": "hill"
+  }
+]

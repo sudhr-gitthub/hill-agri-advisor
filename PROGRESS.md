@@ -1,0 +1,23 @@
+# HillAgri Advisor — Progress Tracker
+
+## Day 1 — Setup, data collection, hill-data generation, EDA
+- [x] Task 1: Project skeleton and environment (`.venv`, dependencies, `requirements.txt`, `config.py`, `PROGRESS.md`) — 2026-12-07 17:35 IST
+- [x] Task 2: Helper scripts (`scripts/verify.py`, `scripts/make_notes_docx.py`, `tests/test_config.py`) — 2026-12-07 17:35 IST
+- [x] Task 3: Crop recommendation dataset (`src/data/fetch_crop_dataset.py`, `data/raw/Crop_recommendation.csv`) — 2026-12-07 17:36 IST
+- [x] Task 4: Locations (`data/knowledge/locations.json` with Open-Meteo elevations, test) — 2026-12-07 17:32 IST
+- [x] Task 5: Real climate history & terrain (`src/data/nasa_power.py`, `src/data/terrain.py`, `results/nasa_power_quality.csv`, tests) — 2026-12-07 17:36 IST
+- [x] Task 6: Hill-crop extension (`data/knowledge/hill_crop_ranges.json`, `docs/SOURCES.md`, `docs/LIMITATIONS.md`, `src/data/hill_augment.py`, `data/processed/crop_hill_dataset.csv`, tests) — 2026-12-07 17:36 IST
+- [x] Task 7: Exploratory data analysis (`src/data/eda.py`, `results/figures/*.png`, `results/eda_summary.json`) — 2026-12-07 17:36 IST
+- [x] Task 8: Day 1 documentation (`docs/daily_logs/day1_log.txt`, `docs/notes/day1_notes.md`, `docs/notes/day1_notes.docx`, `README.md`) — 2026-12-07 17:38 IST
+- [x] Day 1 Acceptance Checks & GitHub Push (local commit `e32b061`; push deferred pending user GitHub login in `docs/NEEDS_FROM_USER.md`) — 2026-12-07 17:38 IST
+
+## Day 2 — Crop recommendation: baselines, Bi-LSTM stack, ablation, domain gap
+- [ ] Task 1: Preprocessing (`src/data/preprocess.py`)
+- [ ] Task 2: Baseline models & tuning (`src/models/crop_baselines.py`, `results/crop_baselines.csv`, `results/crop_tuning.csv`, `results/figures/crop_confusion.png`)
+- [ ] Task 3: Stacked Bi-LSTM + tree ensemble (`src/models/bilstm_stack.py`, `results/bilstm_tuning.csv`, `results/figures/bilstm_curve.png`)
+- [ ] Task 4: Ablation study (`results/crop_ablation.csv`, `results/crop_ablation_summary.txt`)
+- [ ] Task 5: Domain-gap experiment (`results/domain_gap.csv`, `results/figures/domain_gap.png`)
+- [ ] Task 6: Real-climate plausibility check (`results/location_crops.csv`)
+- [ ] Task 7: Final model & `crop_service.py` (`models/`, `models/crop_model_card.json`, `src/services/crop_service.py`, `tests/test_crop_service.py`)
+- [ ] Task 8: Day 2 documentation (`day2_log.txt`, `day2_notes.md`, `day2_notes.docx`, `README.md`, `PROGRESS.md`)
+- [ ] Day 2 Acceptance Checks & GitHub Push

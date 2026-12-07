@@ -1,0 +1,58 @@
+{
+  "dataset_rows": 3700,
+  "dataset_crops": 32,
+  "source_counts": {
+    "kaggle": 2200,
+    "synthetic_hill": 1500
+  },
+  "elevation_temperature_fit": {
+    "fitted_lapse_rate_c_per_km": -1.088,
+    "intercept_c": 26.475,
+    "reference_lapse_rate_c_per_km": -6.5,
+    "locations": [
+      {
+        "location_name": "Coimbatore",
+        "elevation_m": 431.0,
+        "T2M": 24.776107309061043
+      },
+      {
+        "location_name": "Valparai",
+        "elevation_m": 1061.0,
+        "T2M": 24.417894880919793
+      },
+      {
+        "location_name": "Kolli Hills",
+        "elevation_m": 1093.0,
+        "T2M": 27.634979468929647
+      },
+      {
+        "location_name": "Yercaud",
+        "elevation_m": 1412.0,
+        "T2M": 26.093046810840402
+      },
+      {
+        "location_name": "Coonoor",
+        "elevation_m": 1830.0,
+        "T2M": 23.70987681357788
+      },
+      {
+        "location_name": "Kodaikanal",
+        "elevation_m": 2085.0,
+        "T2M": 23.944067889405964
+      },
+      {
+        "location_name": "Ooty",
+        "elevation_m": 2236.0,
+        "T2M": 23.70987681357788
+      }
+    ]
+  },
+  "figures": [
+    "results/figures/class_balance.png",
+    "results/figures/correlation_heatmap.png",
+    "results/figures/feature_distributions_kaggle_vs_hill.png",
+    "results/figures/nasa_monthly_temperature.png",
+    "results/figures/nasa_monthly_rainfall.png",
+    "results/figures/elevation_vs_temperature.png"
+  ]
+}

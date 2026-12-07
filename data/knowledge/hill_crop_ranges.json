@@ -1,0 +1,122 @@
+{
+  "tea": {
+    "N": [90, 150],
+    "P": [30, 60],
+    "K": [60, 120],
+    "temperature": [15.0, 27.0],
+    "humidity": [70.0, 90.0],
+    "ph": [4.5, 5.5],
+    "rainfall": [1500.0, 3000.0],
+    "elevation_m": [800.0, 2200.0],
+    "slope_deg": [8.0, 28.0],
+    "source_url": "https://www.tocklai.org/activities/tea-cultivation/"
+  },
+  "cardamom": {
+    "N": [60, 100],
+    "P": [50, 90],
+    "K": [100, 160],
+    "temperature": [15.0, 30.0],
+    "humidity": [75.0, 90.0],
+    "ph": [5.0, 6.5],
+    "rainfall": [1500.0, 2800.0],
+    "elevation_m": [600.0, 1500.0],
+    "slope_deg": [10.0, 25.0],
+    "source_url": "https://www.indianspices.com/sites/default/files/cardamom_pop.pdf"
+  },
+  "potato": {
+    "N": [90, 140],
+    "P": [80, 150],
+    "K": [90, 140],
+    "temperature": [14.0, 22.0],
+    "humidity": [65.0, 85.0],
+    "ph": [5.2, 6.4],
+    "rainfall": [350.0, 750.0],
+    "elevation_m": [1000.0, 2500.0],
+    "slope_deg": [5.0, 18.0],
+    "source_url": "https://nhb.gov.in/report_files/potato/POTATO.htm"
+  },
+  "carrot": {
+    "N": [70, 110],
+    "P": [70, 110],
+    "K": [70, 110],
+    "temperature": [15.0, 20.0],
+    "humidity": [60.0, 80.0],
+    "ph": [6.0, 6.8],
+    "rainfall": [450.0, 700.0],
+    "elevation_m": [1000.0, 2200.0],
+    "slope_deg": [4.0, 15.0],
+    "source_url": "https://agritech.tnau.ac.in/horticulture/horti_vegetables_carrot.html"
+  },
+  "cabbage": {
+    "N": [100, 160],
+    "P": [70, 110],
+    "K": [90, 140],
+    "temperature": [15.0, 20.0],
+    "humidity": [65.0, 85.0],
+    "ph": [6.0, 6.5],
+    "rainfall": [450.0, 700.0],
+    "elevation_m": [900.0, 2200.0],
+    "slope_deg": [4.0, 16.0],
+    "source_url": "https://agritech.tnau.ac.in/horticulture/horti_vegetables_cabbage.html"
+  },
+  "cauliflower": {
+    "N": [100, 150],
+    "P": [65, 100],
+    "K": [65, 100],
+    "temperature": [15.0, 21.0],
+    "humidity": [65.0, 85.0],
+    "ph": [6.0, 6.8],
+    "rainfall": [450.0, 700.0],
+    "elevation_m": [900.0, 2100.0],
+    "slope_deg": [4.0, 16.0],
+    "source_url": "https://agritech.tnau.ac.in/horticulture/horti_vegetables_cauliflower.html"
+  },
+  "garden peas": {
+    "N": [25, 55],
+    "P": [45, 75],
+    "K": [40, 75],
+    "temperature": [13.0, 18.5],
+    "humidity": [60.0, 80.0],
+    "ph": [6.0, 7.5],
+    "rainfall": [400.0, 600.0],
+    "elevation_m": [1000.0, 2300.0],
+    "slope_deg": [5.0, 18.0],
+    "source_url": "https://agritech.tnau.ac.in/horticulture/horti_vegetables_peas.html"
+  },
+  "ginger": {
+    "N": [65, 110],
+    "P": [40, 75],
+    "K": [80, 130],
+    "temperature": [19.0, 29.0],
+    "humidity": [70.0, 90.0],
+    "ph": [5.5, 6.5],
+    "rainfall": [1500.0, 2500.0],
+    "elevation_m": [300.0, 1500.0],
+    "slope_deg": [6.0, 22.0],
+    "source_url": "https://www.spices.res.in/sites/default/files/Ginger.pdf"
+  },
+  "turmeric": {
+    "N": [60, 110],
+    "P": [45, 80],
+    "K": [80, 140],
+    "temperature": [20.0, 32.0],
+    "humidity": [70.0, 88.0],
+    "ph": [4.8, 7.2],
+    "rainfall": [1400.0, 2200.0],
+    "elevation_m": [200.0, 1500.0],
+    "slope_deg": [4.0, 18.0],
+    "source_url": "https://www.indianspices.com/sites/default/files/turmeric_pop.pdf"
+  },
+  "black pepper": {
+    "N": [50, 100],
+    "P": [40, 70],
+    "K": [100, 160],
+    "temperature": [20.0, 32.0],
+    "humidity": [75.0, 90.0],
+    "ph": [5.0, 6.5],
+    "rainfall": [1250.0, 2500.0],
+    "elevation_m": [300.0, 1500.0],
+    "slope_deg": [8.0, 25.0],
+    "source_url": "https://www.indianspices.com/sites/default/files/black_pepper_pop.pdf"
+  }
+}

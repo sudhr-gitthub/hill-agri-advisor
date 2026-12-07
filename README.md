@@ -1,0 +1,32 @@
+# HillAgri Advisor
+
+**Implementation of Smart Agriculture for Efficient Cultivation in Hilly Regions**  
+3rd-Year B.E. CSE Mini Project — Kamaraj College of Engineering and Technology
+
+## Purpose
+HillAgri Advisor is a software-only decision-support web application for hill farmers. Given a plot's location (latitude, longitude, elevation, slope) and soil test values (N, P, K, pH), it provides:
+1. **Crop Recommendation** (stacked Bi-LSTM + tree ensemble with terrain branch and lapse-rate correction),
+2. **Daily Irrigation Advice** (Deep Q-Network trained in a slope-aware soil-water simulator + rain-forecast rule),
+3. **Fertilizer Dose Recommendation** (regression model),
+4. **Plain-Language SHAP Explanations** with farmer feedback logging,
+5. **Hill-Specific Alerts & Practices** (erosion, frost, terracing, mulching).
+
+## Setup on Windows (PowerShell)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+## Verification & Running
+```powershell
+# Run full project verification (compileall, pytest, placeholder scan, results check)
+.\.venv\Scripts\python.exe scripts/verify.py
+
+# Run data pipeline scripts (from project root)
+.\.venv\Scripts\python.exe -m src.data.fetch_crop_dataset
+.\.venv\Scripts\python.exe -m src.data.locations
+.\.venv\Scripts\python.exe -m src.data.nasa_power
+.\.venv\Scripts\python.exe -m src.data.hill_augment
+.\.venv\Scripts\python.exe -m src.data.eda
+```

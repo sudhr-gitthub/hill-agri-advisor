@@ -1,0 +1,73 @@
+PROJECT DAILY LOG - DAY 1
+Date and time completed: 2026-12-07 17:38 IST
+Today's goal: Set up the HillAgri Advisor project skeleton and virtual environment, build verification and note-generation helper scripts, collect the Kaggle Crop Recommendation dataset, register 7 Tamil Nadu plain/hill locations with Open-Meteo elevations, download 2015-2024 NASA POWER climate history, generate the 10-crop synthetic hill extension, and run Exploratory Data Analysis (EDA).
+
+What was done (numbered list, plain English):
+1. Created the full project folder structure (`src/`, `app/`, `data/`, `models/`, `results/`, `tests/`, `scripts/`, `docs/`) and `config.py` with `SEED = 42`, `pathlib` paths, and API URLs.
+2. Created a Python 3.12 virtual environment (`.venv`) and installed all required libraries including PyTorch (CPU), scikit-learn, XGBoost, SHAP, Flask, matplotlib, seaborn, and python-docx, then froze exact versions to `requirements.txt`.
+3. Built `scripts/verify.py` (compileall, pytest, placeholder/pass scan, and results-reference check) and `scripts/make_notes_docx.py` (Markdown to styled Word `.docx` converter).
+4. Downloaded and validated the Kaggle Crop Recommendation dataset (`2200` rows, `22` crops x `100` rows, `0` nulls) via `src/data/fetch_crop_dataset.py`.
+5. Built `data/knowledge/locations.json` for 7 locations (1 plain: Coimbatore; 6 hill: Ooty, Coonoor, Kodaikanal, Yercaud, Kolli Hills, Valparai) using live Open-Meteo Elevation API calls.
+6. Downloaded 10 years (2015-01-01 to 2024-12-31, 3,653 days each) of daily NASA POWER weather data for all 7 locations, checked data quality (`results/nasa_power_quality.csv`), and implemented terrain classification and lapse-rate correction in `src/data/terrain.py`.
+7. Researched real agronomy ranges (TNAU, ICAR-IISR, Spices Board, NHB, Tocklai) for 10 hill crops, recorded URLs in `data/knowledge/hill_crop_ranges.json` and `docs/SOURCES.md`, documented honest synthetic-data caveats in `docs/LIMITATIONS.md`, and generated `data/processed/crop_hill_dataset.csv` (3,700 rows, 32 crops).
+8. Ran `src/data/eda.py` to generate 6 EDA figures in `results/figures/` and `results/eda_summary.json`.
+
+EDA Findings (3 plain-English findings per figure):
+- Figure 1 (`results/figures/class_balance.png`):
+  1. All 22 original Kaggle crops have 100 rows each, and all 10 synthetic hill crops have 150 rows each.
+  2. There are 3,700 rows total across 32 crops (2,200 Kaggle + 1,500 synthetic hill).
+  3. No class is severely underrepresented, so macro-F1 and accuracy can both be evaluated fairly.
+- Figure 2 (`results/figures/correlation_heatmap.png`):
+  1. Phosphorus (P) and Potassium (K) show moderate positive correlation, while soil pH has weak correlation with most weather variables.
+  2. Elevation and temperature are negatively correlated across the combined dataset because cool hill crops sit at higher altitudes.
+  3. Rainfall and humidity show positive correlation, matching humid hill-station climates.
+- Figure 3 (`results/figures/feature_distributions_kaggle_vs_hill.png`):
+  1. Synthetic hill crops have noticeably higher elevation (mostly 600-2500 m) and steeper slopes than Kaggle lowland crops.
+  2. Temperature for synthetic hill crops shifts cooler (around 13-25 C) compared to many warm Kaggle crops.
+  3. Rainfall has a wider upper tail for hill spices and plantation crops (tea, cardamom, ginger, black pepper up to 2500-3000 mm).
+- Figure 4 (`results/figures/nasa_monthly_temperature.png`):
+  1. Temperatures peak in April-May across all 7 Tamil Nadu locations and dip in December-January.
+  2. Ooty and Coonoor share identical NASA POWER grid temperatures because both lie in the same coarse ~55 km grid cell.
+  3. Coarse gridded temperatures stay around 23.7 C even for Ooty (2,236 m), proving why lapse-rate correction is needed for plot-level advice.
+- Figure 5 (`results/figures/nasa_monthly_rainfall.png`):
+  1. Rainfall rises sharply during the Southwest Monsoon (June-August) and Northeast Monsoon (October-November).
+  2. Valparai and Western Ghats locations receive heavier monsoon peaks than interior plains.
+  3. January-March are the driest months across all 7 locations.
+- Figure 6 (`results/figures/elevation_vs_temperature.png`):
+  1. Mean raw NASA POWER temperature decreases with elevation, with a fitted slope of -1.088 C/km (intercept 26.475 C).
+  2. This slope is flatter than the physical environmental lapse rate (-6.50 C/km) because NASA POWER averages over a large ~0.5-degree grid cell.
+  3. This measured gap directly justifies our Day 2 lapse-rate correction (`T_plot = T_grid + 0.0065 * (z_grid - z_plot)`).
+
+Files created or changed:
+- `config.py`, `requirements.txt`, `PROGRESS.md`, `README.md`, `.gitignore`
+- `scripts/verify.py`, `scripts/make_notes_docx.py`
+- `src/__init__.py`, `src/data/__init__.py`, `src/models/__init__.py`, `src/explain/__init__.py`, `src/services/__init__.py`
+- `src/data/fetch_crop_dataset.py`, `src/data/locations.py`, `src/data/nasa_power.py`, `src/data/terrain.py`, `src/data/hill_augment.py`, `src/data/eda.py`
+- `data/knowledge/locations.json`, `data/knowledge/hill_crop_ranges.json`
+- `data/raw/Crop_recommendation.csv`, `data/raw/nasa_power/*.csv` (7 files)
+- `data/processed/crop_hill_dataset.csv`
+- `results/nasa_power_quality.csv`, `results/eda_summary.json`, `results/figures/*.png` (6 figures)
+- `tests/__init__.py`, `tests/test_config.py`, `tests/test_locations.py`, `tests/test_terrain.py`, `tests/test_hill_dataset.py`
+- `docs/SOURCES.md`, `docs/LIMITATIONS.md`, `docs/daily_logs/day1_log.txt`, `docs/notes/day1_notes.md`, `docs/notes/day1_notes.docx`
+
+How it was checked (commands run and what they printed):
+- `.\.venv\Scripts\python.exe -m src.data.fetch_crop_dataset` -> `Summary: shape=(2200, 8), crops=22, nulls=0`
+- `.\.venv\Scripts\python.exe -m src.data.locations` -> Printed 7 locations with Open-Meteo elevations (Coimbatore 431.0 m to Ooty 2236.0 m)
+- `.\.venv\Scripts\python.exe -m src.data.nasa_power` -> Saved 7 files (3,653 days each, 0 missing cells) and `results/nasa_power_quality.csv`
+- `.\.venv\Scripts\python.exe -m src.data.hill_augment` -> `Saved ... crop_hill_dataset.csv with shape=(3700, 13), crops=32`
+- `.\.venv\Scripts\python.exe -m src.data.eda` -> `Fitted elevation-temperature slope: -1.088 C/km`, saved 6 figures and `results/eda_summary.json`
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (17 passed)`, `[PASS] placeholder_scan (19 Python files checked)`, `[PASS] results_refs`
+
+Results obtained (real numbers copied from results/ files):
+- `results/nasa_power_quality.csv`: 7 locations x 3,653 days (2015-01-01 to 2024-12-31), 0 raw missing cells, 0 long-gap days flagged.
+- `results/eda_summary.json`: `dataset_rows = 3700`, `dataset_crops = 32`, `kaggle = 2200`, `synthetic_hill = 1500`, `fitted_lapse_rate_c_per_km = -1.088`, `intercept_c = 26.475`.
+
+Problems faced and how they were solved:
+- Windows Application Control blocked `pip.exe` and the newest 2026 wheels (`pandas==3.1.2` and `SQLAlchemy==2.1.10`) when importing compiled `.pyd` extensions. Solved by invoking `python -m pip` and pinning `pandas==2.2.3` and `SQLAlchemy==2.0.36`, after which all imports and all 17 tests passed cleanly.
+
+Pending work / plan for the next day:
+- Day 2: Build 7-day weather window generator with lapse-rate correction, train baseline crop models, train the terrain-aware stacked Bi-LSTM + tree ensemble, run domain-gap and ablation experiments, train the fertilizer regression model, and save all metrics to `results/`.
+
+GitHub commit & push status:
+- Local commit: `e32b061` ("Day 1: Setup, data collection, synthetic hill-crop extension, and EDA") on branch `main`.
+- Push status: Timed out waiting for interactive GitHub authentication (`docs/NEEDS_FROM_USER.md` updated). Will retry push at the end of Day 2.

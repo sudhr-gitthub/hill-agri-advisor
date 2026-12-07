@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+instance/
+.env
+*.db
+.pytest_cache/
+.coverage
+data/raw/nasa_power/
+*.zip
