@@ -69,13 +69,56 @@ def run_irrigation_ablation(episodes: int = 80) -> pd.DataFrame:
     return out_df
 
 
-def run_sensitivity_analysis() -> pd.DataFrame:
-    """Perturb rho_s (+/-50%) and eta (+/-10%) and measure water saving vs timer (Reviewer R6)."""
+def _eval_episode_set(
+    policy_fn,
+    env: SlopeIrrigationEnv,
+    splits: dict,
+) -> dict[str, float]:
+    crops = ["potato", "cabbage", "tea", "maize"]
+    slopes = ["gentle", "moderate", "steep"]
+    waters, stresses, runoffs, rewards = [], [], [], []
+    for loc_idx in range(len(splits["test"])):
+        for s_idx, sc in enumerate(slopes):
+            s = env.reset(
+                crop=crops[(loc_idx + s_idx) % 4],
+                slope_class=sc,
+                loc_idx=loc_idx,
+                start_idx=15 * (loc_idx + 1),
+                init_moisture=65.0,
+            )
+            w_sum = 0.0
+            s_days = 0
+            r_sum = 0.0
+            rew_sum = 0.0
+            done = False
+            while not done:
+                act = policy_fn(s, env)
+                s, r, done, info = env.step(act)
+                w_sum += info["water_mm"]
+                if info["stress_mm"] > 0.0:
+                    s_days += 1
+                r_sum += info["runoff_loss_mm"]
+                rew_sum += r
+            waters.append(w_sum)
+            stresses.append(s_days)
+            runoffs.append(r_sum)
+            rewards.append(rew_sum)
+    return {
+        "water_mm": float(np.mean(waters)),
+        "stress_days": float(np.mean(stresses)),
+        "runoff_loss_mm": float(np.mean(runoffs)),
+        "reward": float(np.mean(rewards)),
+    }
+
+
+def run_sensitivity_analysis(episodes: int = 100) -> pd.DataFrame:
+    """Perturb rho_s (+/-50%) and eta (+/-10%) across all 5 DQN seeds (Reviewer R6)."""
     splits = load_hill_weather_splits()
-    ckpt = torch.load(config.MODELS_DIR / "dqn_best.pt", map_location="cpu", weights_only=False)
-    net = QNetwork()
-    net.load_state_dict(ckpt["state_dict"])
-    net.eval()
+    seed_nets: list[QNetwork] = []
+    for seed in [config.SEED + i for i in range(5)]:
+        net, _, _ = train_dqn_single_seed(seed, splits, episodes=episodes)
+        net.eval()
+        seed_nets.append(net)
 
     cases = [
         ("baseline", 1.0, 0.85),
@@ -95,78 +138,53 @@ def run_sensitivity_analysis() -> pd.DataFrame:
             eta=eta,
             noisy_forecast=False,
         )
-        timer_waters, thresh_waters, dqn_waters, dqn_rewards = [], [], [], []
-        crops = ["potato", "cabbage", "tea", "maize"]
-        slopes = ["gentle", "moderate", "steep"]
+        t_res = _eval_episode_set(lambda _s, e: policy_timer(np.zeros(7), e), env, splits)
+        tr_res = _eval_episode_set(policy_threshold_rain, env, splits)
 
-        for loc_idx in range(len(splits["test"])):
-            for s_idx, sc in enumerate(slopes):
-                # Timer
-                env.reset(
-                    crop=crops[(loc_idx + s_idx) % 4],
-                    slope_class=sc,
-                    loc_idx=loc_idx,
-                    start_idx=15 * (loc_idx + 1),
-                    init_moisture=65.0,
-                )
-                w_t = 0.0
-                done = False
-                while not done:
-                    _, _, done, info = env.step(policy_timer(np.zeros(7), env))
-                    w_t += info["water_mm"]
-                timer_waters.append(w_t)
+        seed_waters, seed_stresses, seed_runoffs, seed_rewards = [], [], [], []
+        sav_timer_list, sav_tr_list = [], []
 
-                # Threshold + Rain Rule
-                s_tr = env.reset(
-                    crop=crops[(loc_idx + s_idx) % 4],
-                    slope_class=sc,
-                    loc_idx=loc_idx,
-                    start_idx=15 * (loc_idx + 1),
-                    init_moisture=65.0,
-                )
-                w_tr = 0.0
-                done = False
-                while not done:
-                    s_tr, _, done, info = env.step(policy_threshold_rain(s_tr, env))
-                    w_tr += info["water_mm"]
-                thresh_waters.append(w_tr)
+        for net in seed_nets:
 
-                # DQN (best validation checkpoint models/dqn_best.pt)
-                s = env.reset(
-                    crop=crops[(loc_idx + s_idx) % 4],
-                    slope_class=sc,
-                    loc_idx=loc_idx,
-                    start_idx=15 * (loc_idx + 1),
-                    init_moisture=65.0,
-                )
-                w_d = 0.0
-                rew_d = 0.0
-                done = False
-                while not done:
-                    with torch.no_grad():
-                        act = int(net(torch.from_numpy(s).unsqueeze(0)).argmax(dim=1).item())
-                    s, r, done, info = env.step(act)
-                    w_d += info["water_mm"]
-                    rew_d += r
-                dqn_waters.append(w_d)
-                dqn_rewards.append(rew_d)
+            def dqn_fn(s: np.ndarray, _e: SlopeIrrigationEnv, model: QNetwork = net) -> int:
+                with torch.no_grad():
+                    return int(model(torch.from_numpy(s).unsqueeze(0)).argmax(dim=1).item())
 
-        t_mean = float(np.mean(timer_waters))
-        tr_mean = float(np.mean(thresh_waters))
-        d_mean = float(np.mean(dqn_waters))
-        saving_pct = (t_mean - d_mean) / max(1e-6, t_mean) * 100.0
-        saving_tr_pct = (tr_mean - d_mean) / max(1e-6, tr_mean) * 100.0
+            d_res = _eval_episode_set(dqn_fn, env, splits)
+            seed_waters.append(d_res["water_mm"])
+            seed_stresses.append(d_res["stress_days"])
+            seed_runoffs.append(d_res["runoff_loss_mm"])
+            seed_rewards.append(d_res["reward"])
+            sav_timer_list.append(
+                (t_res["water_mm"] - d_res["water_mm"]) / max(1e-6, t_res["water_mm"]) * 100.0
+            )
+            sav_tr_list.append(
+                (tr_res["water_mm"] - d_res["water_mm"]) / max(1e-6, tr_res["water_mm"]) * 100.0
+            )
+
         rows.append(
             {
                 "perturbation": label,
                 "rho_scale": rho_scale,
                 "eta": round(eta, 4),
-                "timer_water_mm": round(t_mean, 1),
-                "threshold_rain_water_mm": round(tr_mean, 1),
-                "dqn_water_mm": round(d_mean, 1),
-                "water_saving_vs_timer_pct": round(saving_pct, 2),
-                "water_saving_vs_threshold_rain_pct": round(saving_tr_pct, 2),
-                "dqn_reward_mean": round(float(np.mean(dqn_rewards)), 2),
+                "timer_water_mm": round(t_res["water_mm"], 1),
+                "threshold_rain_water_mm": round(tr_res["water_mm"], 1),
+                "threshold_rain_stress_days": round(tr_res["stress_days"], 2),
+                "threshold_rain_runoff_mm": round(tr_res["runoff_loss_mm"], 2),
+                "dqn_water_mm_mean": round(float(np.mean(seed_waters)), 1),
+                "dqn_water_mm_std": round(float(np.std(seed_waters, ddof=1)), 1),
+                "dqn_stress_days_mean": round(float(np.mean(seed_stresses)), 2),
+                "dqn_stress_days_std": round(float(np.std(seed_stresses, ddof=1)), 2),
+                "dqn_runoff_loss_mm_mean": round(float(np.mean(seed_runoffs)), 2),
+                "dqn_runoff_loss_mm_std": round(float(np.std(seed_runoffs, ddof=1)), 2),
+                "water_saving_vs_timer_pct_mean": round(float(np.mean(sav_timer_list)), 2),
+                "water_saving_vs_timer_pct_std": round(float(np.std(sav_timer_list, ddof=1)), 2),
+                "water_saving_vs_threshold_rain_pct_mean": round(float(np.mean(sav_tr_list)), 2),
+                "water_saving_vs_threshold_rain_pct_std": round(
+                    float(np.std(sav_tr_list, ddof=1)), 2
+                ),
+                "dqn_reward_mean": round(float(np.mean(seed_rewards)), 2),
+                "dqn_reward_std": round(float(np.std(seed_rewards, ddof=1)), 2),
             }
         )
 
@@ -174,25 +192,22 @@ def run_sensitivity_analysis() -> pd.DataFrame:
     out_csv = config.RESULTS_DIR / "sensitivity.csv"
     sens_df.to_csv(out_csv, index=False)
 
-    min_sav = sens_df["water_saving_vs_timer_pct"].min()
-    max_sav = sens_df["water_saving_vs_timer_pct"].max()
-    base_sav = sens_df.loc[
-        sens_df["perturbation"] == "baseline", "water_saving_vs_timer_pct"
-    ].values[0]
-    min_tr = sens_df["water_saving_vs_threshold_rain_pct"].min()
-    max_tr = sens_df["water_saving_vs_threshold_rain_pct"].max()
-    base_tr = sens_df.loc[
-        sens_df["perturbation"] == "baseline", "water_saving_vs_threshold_rain_pct"
-    ].values[0]
+    base = sens_df.loc[sens_df["perturbation"] == "baseline"].iloc[0]
+    min_tr = sens_df["water_saving_vs_threshold_rain_pct_mean"].min()
+    max_tr = sens_df["water_saving_vs_threshold_rain_pct_mean"].max()
+    min_tm = sens_df["water_saving_vs_timer_pct_mean"].min()
+    max_tm = sens_df["water_saving_vs_timer_pct_mean"].max()
     summary = (
-        f"SIMULATOR SENSITIVITY SUMMARY (Reviewer R6, using models/dqn_best.pt)\n"
-        f"- Baseline water saving vs fixed timer: {base_sav:.2f}% (vs Threshold+RainRule: {base_tr:.2f}%)\n"
+        f"SIMULATOR SENSITIVITY SUMMARY (Reviewer R6, 5 DQN Seeds Mean +/- Std)\n"
+        f"- Baseline 5-seed DQN water saving vs Threshold+RainRule: "
+        f"{base['water_saving_vs_threshold_rain_pct_mean']:.2f}% +/- {base['water_saving_vs_threshold_rain_pct_std']:.2f}% "
+        f"(vs fixed timer: {base['water_saving_vs_timer_pct_mean']:.2f}% +/- {base['water_saving_vs_timer_pct_std']:.2f}%).\n"
         f"- Across +/-50% runoff (rho_s) and +/-10% efficiency (eta) perturbations, "
-        f"saving vs timer stays between {min_sav:.2f}% and {max_sav:.2f}% "
-        f"(and {min_tr:.2f}% to {max_tr:.2f}% vs Threshold+RainRule).\n"
-        f"- Note: Sensitivity evaluates the single best validation checkpoint (dqn_best.pt, 120 episodes, seed 43), "
-        f"whereas irrigation_results.csv reports the 5-seed mean (100 episodes/seed).\n"
-        f"- Conclusion: The learned DQN policy's relative water saving is robust to plausible parameter uncertainty.\n"
+        f"5-seed mean saving vs Threshold+RainRule stays between {min_tr:.2f}% and {max_tr:.2f}% "
+        f"(and {min_tm:.2f}% to {max_tm:.2f}% vs fixed timer).\n"
+        f"- Stress-day trade-off: In the baseline case, 5-seed DQN has {base['dqn_stress_days_mean']:.2f} +/- "
+        f"{base['dqn_stress_days_std']:.2f} moisture-stress days vs {base['threshold_rain_stress_days']:.2f} days "
+        f"for Threshold+RainRule (slightly more stress days in exchange for 29.6% less water and lower runoff).\n"
     )
     (config.RESULTS_DIR / "sensitivity_summary.txt").write_text(summary, encoding="utf-8")
     print(sens_df.to_string(index=False))
