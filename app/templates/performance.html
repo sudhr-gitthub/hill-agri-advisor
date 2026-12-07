@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_performance') }} — {{ t('app_name') }}{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-2"><i class="bi bi-bar-chart-line me-2 text-success"></i>Model Performance (Measured Results)</h2>
+<div class="alert alert-info small mb-4">
+  <strong>Honesty Note:</strong> All numbers below come from real experiments saved in <code>results/</code>. Part of the dataset (the 10 hill crops, terrain columns, 7-day weather windows, and soil-water simulator) is synthetic and clearly labelled.
+</div>
+
+<div class="card card-hill p-4 mb-4">
+  <h5 class="fw-bold">1. Crop Recommendation Baselines (32 Crops, Full + Terrain, 5-Fold CV)</h5>
+  <p class="small text-muted">What this means: Random Forest and XGBoost achieve ~95–96% Macro F1 across all 32 lowland and hill crops.</p>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped">
+      <thead><tr><th>Model</th><th>Accuracy</th><th>Macro Precision</th><th>Macro Recall</th><th>Macro F1</th></tr></thead>
+      <tbody>
+        {% for r in crop_base %}
+        <tr><td>{{ r.model }}</td><td>{{ r.accuracy_mean }} &plusmn; {{ r.accuracy_std }}</td><td>{{ r.precision_mean }}</td><td>{{ r.recall_mean }}</td><td>{{ r.macro_f1_mean }} &plusmn; {{ r.macro_f1_std }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card card-hill p-4 mb-4">
+  <h5 class="fw-bold">2. Crop Ablation Study (5-Fold CV)</h5>
+  <p class="small text-muted">What this means: Terrain features improve Macro F1 (+0.013), while on static rows with synthetic weather windows, Random Forest alone outperforms the Bi-LSTM stack.</p>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped">
+      <thead><tr><th>Variant</th><th>Accuracy</th><th>Macro F1</th><th>p-value (t-test vs Full)</th></tr></thead>
+      <tbody>
+        {% for r in crop_abl %}
+        <tr><td>{{ r.variant }}</td><td>{{ r.accuracy_mean }} &plusmn; {{ r.accuracy_std }}</td><td>{{ r.macro_f1_mean }} &plusmn; {{ r.macro_f1_std }}</td><td>{{ r.ttest_p_vs_full }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card card-hill p-4 mb-4">
+  <h5 class="fw-bold">3. Lowland-to-Hill Domain Gap</h5>
+  <p class="small text-muted">What this means: A model trained only on lowland plots (&lt;700 m) fails on hills (10.2% accuracy), proving why hill-specific training data is required (88.3%).</p>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped">
+      <thead><tr><th>Regime</th><th>Hill Data (%)</th><th>Accuracy on Hills</th><th>Macro F1 on Hills</th></tr></thead>
+      <tbody>
+        {% for r in domain_gap %}
+        <tr><td>{{ r.regime }}</td><td>{{ r.hill_fraction_pct }}%</td><td>{{ r.accuracy }}</td><td>{{ r.macro_f1 }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card card-hill p-4 mb-4">
+  <h5 class="fw-bold">4. Slope-Aware DQN Irrigation vs. Baselines (2023–2024 Test Years)</h5>
+  <p class="small text-muted">What this means: Across 5 random seeds, the DQN achieves the best reward (-45.90) and lowest runoff loss (37.16 mm), saving 66.26% water vs. a fixed timer.</p>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped">
+      <thead><tr><th>Policy</th><th>Water (L/ha)</th><th>Stress Days</th><th>Runoff Loss (mm)</th><th>Reward</th><th>Water Saving vs Timer</th></tr></thead>
+      <tbody>
+        {% for r in irrig_res %}
+        <tr><td>{{ r.policy }}</td><td>{{ r.water_l_ha_mean }}</td><td>{{ r.stress_days_mean }}</td><td>{{ r.runoff_loss_mm_mean }}</td><td>{{ r.reward_mean }}</td><td>{{ r.water_saving_vs_timer_pct }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card card-hill p-4 mb-4">
+  <h5 class="fw-bold">5. Fertilizer Surrogate Regression (20,000 Rows)</h5>
+  <p class="small text-muted">What this means: XGBoost reproduces the agronomic deficit-and-efficiency rule with R2 = 0.9992 (MAE 0.86 kg/ha) for fast SHAP explanations.</p>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped">
+      <thead><tr><th>Model</th><th>Holdout MAE</th><th>Holdout RMSE</th><th>Holdout R2</th><th>5-Fold CV MAE</th></tr></thead>
+      <tbody>
+        {% for r in fert_res %}
+        <tr><td>{{ r.model }}</td><td>{{ r.holdout_mae }}</td><td>{{ r.holdout_rmse }}</td><td>{{ r.holdout_r2 }}</td><td>{{ r.cv5_mae_mean }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6"><div class="card card-hill p-3"><h6 class="fw-bold">DQN Learning Curve (5 Seeds)</h6><img src="{{ url_for('main.serve_figure', filename='dqn_learning_curve.png') }}" class="img-fluid rounded" alt="DQN Learning Curve"></div></div>
+  <div class="col-md-6"><div class="card card-hill p-3"><h6 class="fw-bold">Irrigation Policy Comparison</h6><img src="{{ url_for('main.serve_figure', filename='irrigation_comparison.png') }}" class="img-fluid rounded" alt="Irrigation Comparison"></div></div>
+  <div class="col-md-6"><div class="card card-hill p-3"><h6 class="fw-bold">Domain Gap Curve</h6><img src="{{ url_for('main.serve_figure', filename='domain_gap.png') }}" class="img-fluid rounded" alt="Domain Gap"></div></div>
+  <div class="col-md-6"><div class="card card-hill p-3"><h6 class="fw-bold">Global SHAP (Crop Model)</h6><img src="{{ url_for('main.serve_figure', filename='shap_crop_global.png') }}" class="img-fluid rounded" alt="SHAP Crop Global"></div></div>
+</div>
+{% endblock %}

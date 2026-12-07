@@ -18,6 +18,13 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
+## Running the Web App
+Double-click `run.bat` or run from PowerShell:
+```powershell
+.\run.bat
+```
+Then open `http://127.0.0.1:5000` in your browser. (To use MySQL instead of SQLite, set the `DATABASE_URL` environment variable before running.)
+
 ## Verification & Running
 ```powershell
 # Run full project verification (compileall, pytest, placeholder scan, results check)

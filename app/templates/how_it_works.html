@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_how_it_works') }} — {{ t('app_name') }}{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-3"><i class="bi bi-diagram-3 me-2 text-success"></i>How HillAgri Advisor Works</h2>
+<div class="card card-hill p-4 mb-4">
+  <h5 class="fw-bold">System Architecture</h5>
+  <pre class="bg-light p-3 rounded small mb-0">Plot (Lat/Lon + Soil N, P, K, pH)
+  |--&gt; Open-Meteo Elevation &amp; 4-Neighbour Slope (+ SQLite Cache / Manual Fallback)
+  |--&gt; Open-Meteo 7-Day Forecast (+ SQLite Cache / Offline NASA+XGBoost Rain Model)
+  v
+Terrain Features (Slope Class, Elevation Band, Lapse-Rate Temperature)
+  |--&gt; Crop Recommender (32 Lowland + Hill Crops) --&gt; Plain-Words SHAP Explanation
+  |--&gt; Slope-Aware DQN Irrigation + Rain-Skip Rule + MoistureEstimator
+  |--&gt; Fertilizer Dose Regressor (Urea, SSP, MOP + Slope Splits + Rain Delay)
+  |--&gt; Hill Alerts (Erosion Risk, Frost, Heavy Rain, Dry Spell)
+  v
+Farmer Dashboard + Printable Report + Feedback Log</pre>
+</div>
+
+<div class="card card-hill p-4">
+  <h5 class="fw-bold mb-3">The 13 Steps of Algorithm 1 (In Simple Words)</h5>
+  <ol class="mb-0">
+    <li>Read the farmer's plot coordinates and soil test values (N, P, K, pH, optional moisture).</li>
+    <li>Fetch elevation and 4-neighbour elevations (100 m N/S/E/W) to compute slope angle.</li>
+    <li>Fetch 7-day weather forecast downscaled to the plot's elevation.</li>
+    <li>If internet fails, automatically load the SQLite cached response (marked Stale) or offline rain model.</li>
+    <li>Validate all soil and weather inputs against physical limits.</li>
+    <li>Classify slope (gentle / moderate / steep) and elevation band (&lt;500 to &gt;2000 m).</li>
+    <li>Recommend the top 3 suitable crops (unless the farmer already chose a crop).</li>
+    <li>Estimate current soil moisture if the sensor reading is missing.</li>
+    <li>Check the rain-skip rule: if &ge;10 mm rain is forecast tomorrow, skip irrigation.</li>
+    <li>Otherwise, ask the trained DQN agent for optimal short-burst pump minutes (split into 2 bursts on steep slopes).</li>
+    <li>Compute N, P2O5, K2O fertilizer doses, convert to Urea/SSP/MOP, and set slope-based splits.</li>
+    <li>Generate plain-language SHAP sentences explaining why the crop was recommended.</li>
+    <li>Check frost, heavy rain, dry spell, and RUSLE-style erosion risk, and return the complete report.</li>
+  </ol>
+</div>
+{% endblock %}

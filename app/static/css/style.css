@@ -1,0 +1,56 @@
+/* HillAgri Advisor — Clean Earth & Forest Green Theme */
+:root {
+  --hill-green: #2d5a3c;
+  --hill-green-light: #e8f3ec;
+  --earth-amber: #b45309;
+  --earth-bg: #f7f8f5;
+  --card-border: #dde5dc;
+}
+
+body {
+  background-color: var(--earth-bg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1f2937;
+}
+
+.navbar-hill {
+  background-color: var(--hill-green);
+}
+
+.card-hill {
+  border: 1px solid var(--card-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  background: #ffffff;
+}
+
+.btn-hill {
+  background-color: var(--hill-green);
+  border-color: var(--hill-green);
+  color: #ffffff;
+}
+
+.btn-hill:hover {
+  background-color: #23472f;
+  border-color: #23472f;
+  color: #ffffff;
+}
+
+.hero-banner {
+  background: linear-gradient(135deg, #2d5a3c 0%, #3b7a57 100%);
+  color: #ffffff;
+  border-radius: 1rem;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
+  .card-hill {
+    box-shadow: none;
+    border: 1px solid #cccccc;
+  }
+}

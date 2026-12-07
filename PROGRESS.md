@@ -41,4 +41,13 @@
 - [x] Task 5: Advisory engine (`src/services/advisory.py`, `results/scenario_comparison.md`, tests) — 2026-12-07 19:44 IST
 - [x] Task 6: Terrain-effect study (`src/models/terrain_effect.py`, `results/terrain_effect.csv`, `results/figures/terrain_effect.png`) — 2026-12-07 19:45 IST
 - [x] Task 7: Day 4 documentation (`day4_log.txt`, `day4_notes.md`, `day4_notes.docx`, `README.md`, `PROGRESS.md`) — 2026-12-07 19:46 IST
-- [ ] Day 4 Acceptance Checks & GitHub Push
+- [x] Day 4 Acceptance Checks & GitHub Push (local commit `ec9350b`; push deferred pending user GitHub login) — 2026-12-07 19:46 IST
+
+## Day 5 — Flask backend and farmer-facing web application (English)
+- [x] Task 1: App skeleton & database (`app/__init__.py`, `app/models.py`, `run.py`, `run.bat`) — 2026-12-07 19:46 IST
+- [x] Task 2: Offline vendor assets, `app/strings/en.json`, and all responsive Bootstrap 5 templates — 2026-12-07 19:47 IST
+- [x] Task 3: Routes & JSON API (`app/routes.py`, `/api/locations`, `/api/advice`, `/api/health`) — 2026-12-07 19:47 IST
+- [x] Task 4: Visual polish (earth/green palette, accessible forms, print CSS) — 2026-12-07 19:47 IST
+- [x] Task 5: Flask & live-server tests (`tests/test_app.py`) — 2026-12-07 19:49 IST
+- [x] Task 6: Day 5 documentation (`day5_log.txt`, `day5_notes.md`, `day5_notes.docx`, `README.md`, `PROGRESS.md`) — 2026-12-07 19:51 IST
+- [ ] Day 5 Acceptance Checks & GitHub Push

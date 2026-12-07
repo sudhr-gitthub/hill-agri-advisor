@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Printable Report — {{ adv.plot.location_name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <a href="{{ url_for('main.advice_detail', advice_id=advice_row.id) }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard View</a>
+  <button onclick="window.print()" class="btn btn-hill btn-sm"><i class="bi bi-printer me-1"></i>Print Now</button>
+</div>
+<div class="card card-hill p-4">
+  <h3 class="fw-bold">HillAgri Advisor — Farm Advisory Report</h3>
+  <p class="text-muted">Plot: {{ adv.plot.location_name }} ({{ adv.plot.elevation_m }} m, {{ adv.plot.slope_deg }}&deg; {{ adv.plot.slope_class }}) | Date: {{ advice_row.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+  <hr>
+  <h5>1. Crop Recommendation: <span class="text-capitalize">{{ adv.crop.selected_crop }}</span></h5>
+  <ul>{% for s in adv.explanation.sentences %}<li>{{ s }}</li>{% endfor %}</ul>
+  <h5>2. Irrigation Today: {{ adv.irrigation.minutes }} min ({{ adv.irrigation.water_mm }} mm)</h5>
+  <p>{{ adv.irrigation.reason }}</p>
+  <h5>3. Fertilizer Dose ({{ adv.fertilizer.split_applications }} split(s))</h5>
+  <p>Urea: {{ adv.fertilizer.urea_kg_ha }} kg/ha | SSP: {{ adv.fertilizer.ssp_kg_ha }} kg/ha | MOP: {{ adv.fertilizer.mop_kg_ha }} kg/ha. {{ adv.fertilizer.warning_message }}</p>
+  <h5>4. Hill Conservation Practices</h5>
+  <ul>{% for p in adv.practices %}<li>{{ p }}</li>{% endfor %}</ul>
+</div>
+{% endblock %}

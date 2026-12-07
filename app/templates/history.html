@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_history') }} — {{ t('app_name') }}{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-3"><i class="bi bi-clock-history me-2 text-success"></i>Advisory History</h2>
+<div class="card card-hill p-4">
+  {% if items %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Date (UTC)</th><th>Plot</th><th>Recommended Crop</th><th>Irrigation</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td class="small">{{ item.row.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ item.adv.plot.location_name }} ({{ item.adv.plot.elevation_m }} m)</td>
+          <td class="text-capitalize fw-semibold">{{ item.row.selected_crop }}</td>
+          <td>{{ item.adv.irrigation.minutes }} min ({{ item.adv.irrigation.decided_by }})</td>
+          <td><a class="btn btn-outline-success btn-sm" href="{{ url_for('main.advice_detail', advice_id=item.row.id) }}">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted mb-0">No advisory runs recorded yet. Visit the <a href="{{ url_for('main.dashboard') }}">Dashboard</a> to run your first advisory.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+PROJECT DAILY LOG - DAY 5
+Date and time completed: 2026-12-07 19:51 IST
+Today's goal: Build the complete offline-capable Flask web application, SQLAlchemy database (User, Plot, SoilInput, WeatherRecord, Advice, Feedback), responsive Bootstrap 5 + Chart.js templates, JSON APIs, and full integration tests.
+
+What was done (numbered list, plain English):
+1. Built `app/__init__.py` (application factory, `DATABASE_URL` env support defaulting to `instance/hillagri.db`, auto-generated `instance/secret_key.txt`, `HttpOnly` + `SameSite=Lax` cookies, CSRF protection, and `t()` string helper from `app/strings/en.json`), `app/models.py` (6 SQLAlchemy tables), `run.py`, and `run.bat`.
+2. Downloaded Bootstrap 5.3.3, Bootstrap Icons 1.11.3 (+ fonts), and Chart.js 4.4.3 locally into `app/static/vendor/` so the web app works without internet.
+3. Built `app/routes.py` and 13 responsive HTML templates (`home`, `register`, `login`, `dashboard`, `advice_detail`, `advice_print`, `plots`, `history`, `performance`, `how_it_works`, `404`, `500`, `base`) with earth/forest-green styling (`app/static/css/style.css`).
+4. Added JSON endpoints `/api/locations`, `/api/advice` (login required), and `/api/health`.
+5. Wrote comprehensive Flask test-client and live-subprocess tests in `tests/test_app.py` (auth, protected routes, validation errors, 3-location advisory under simulated network outage showing `Stale/Offline` badge, feedback submission, history, print, performance tables, and live server HTTP 200 checks).
+
+Files created or changed:
+- `app/__init__.py`, `app/models.py`, `app/routes.py`, `app/strings/en.json`, `app/static/css/style.css`, `app/static/vendor/*`
+- `app/templates/base.html`, `home.html`, `register.html`, `login.html`, `dashboard.html`, `advice_detail.html`, `advice_print.html`, `plots.html`, `history.html`, `performance.html`, `how_it_works.html`, `404.html`, `500.html`
+- `run.py`, `run.bat`, `tests/test_app.py`
+- `docs/daily_logs/day5_log.txt`, `docs/notes/day5_notes.md`, `docs/notes/day5_notes.docx`, `README.md`, `PROGRESS.md`
+
+How it was checked (commands run and what they printed):
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (38 passed in 38.34s)`, `[PASS] placeholder_scan (58 Python files checked)`, `[PASS] results_refs (100 references verified)`
+
+Results obtained (real numbers copied from results/ files):
+- 38/38 unit and integration tests passed, including live Flask subprocess `GET /` and `GET /api/health` returning HTTP 200 (`models_loaded: True`).
+- Offline vendor assets verified locally (`bootstrap.min.css` 232 KB, `chart.umd.min.js` 205 KB, `bootstrap-icons.min.css` 86 KB).
+
+Problems faced and how they were solved:
+- In `advice_detail.html`, `adv.explanation.chartjs.values | tojson` initially raised a Jinja2 `TypeError` because `.values` resolved to Python's `dict.values` method instead of the `"values"` key. Fixed by using `adv.explanation.chartjs['values']`, after which all 38 tests passed.
+
+Pending work / plan for the next day:
+- Day 6: Polish code with `black`, write the IEEE paper results & rebuttal document (`docs/final/paper_results_and_rebuttal.md`), user manual (`docs/final/USER_MANUAL.md`), and viva Q&A (`docs/final/VIVA_QA.md`), run final acceptance checks, and tag `v1.0`.

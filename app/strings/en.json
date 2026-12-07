@@ -1,0 +1,20 @@
+{
+  "app_name": "HillAgri Advisor",
+  "tagline": "Smart Crop, Irrigation, Fertilizer & Erosion Advice for Hill Farmers",
+  "nav_home": "Home",
+  "nav_dashboard": "Dashboard",
+  "nav_plots": "My Plots",
+  "nav_history": "History",
+  "nav_performance": "Model Performance",
+  "nav_how_it_works": "How It Works",
+  "nav_login": "Login",
+  "nav_register": "Register",
+  "nav_logout": "Logout",
+  "home_hero_title": "Precision Decisions for Hilly Farmlands",
+  "home_hero_sub": "Get elevation-corrected weather forecasts, top-3 crop recommendations with plain-language SHAP explanations, slope-aware DQN irrigation schedules, and erosion protection practices.",
+  "home_cta": "Get Started Free",
+  "dashboard_title": "Farmer Advisory Dashboard",
+  "get_advice_btn": "Get Advisory",
+  "use_typical_btn": "Use Typical Values for This Area",
+  "empty_plots": "No plots saved yet. Run an advisory on the Dashboard or add a plot below."
+}
