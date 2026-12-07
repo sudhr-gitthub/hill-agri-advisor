@@ -1,0 +1,4 @@
+model,holdout_mae,holdout_rmse,holdout_r2,cv5_mae_mean,cv5_rmse_mean,cv5_r2_mean
+Agronomic_Rule_Reference,0.0,0.0,1.0,0.0,0.0,1.0
+RandomForest,0.962,2.917,0.9981,0.974,3.055,0.9981
+XGBoost,0.852,1.861,0.9992,0.858,1.899,0.9992

@@ -45,4 +45,10 @@ python -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m src.models.dqn_agent
 .\.venv\Scripts\python.exe -m src.models.irrigation_baselines
 .\.venv\Scripts\python.exe -m src.models.irrigation_ablation
+
+# Day 4 fertilizer model, SHAP, terrain effect, and CLI advisory
+.\.venv\Scripts\python.exe -m src.models.fertilizer
+.\.venv\Scripts\python.exe -m src.explain.shap_utils
+.\.venv\Scripts\python.exe -m src.models.terrain_effect
+.\.venv\Scripts\python.exe -m src.services.advisory --location ooty --N 90 --P 42 --K 43 --ph 6.0
 ```

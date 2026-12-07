@@ -1,0 +1,40 @@
+PROJECT DAILY LOG - DAY 4
+Date and time completed: 2026-12-07 19:46 IST
+Today's goal: Build the 32-crop knowledge base, train the fertilizer regression surrogate model, implement global and plain-language local SHAP explanations, build hill-specific alerts, unify the end-to-end advisory engine (Algorithm 1), and quantify the terrain slope effect across 200 plots.
+
+What was done (numbered list, plain English):
+1. Created `data/knowledge/crop_knowledge.json` covering all 32 crops (NPK requirements, season, sowing months, FAO-56 stage lengths, water need, pH range, frost minimum temperature, erosion practices, and sources) and `src/services/knowledge.py` with schema validation (`tests/test_knowledge.py`).
+2. Built `src/models/fertilizer.py`: generated 20,000 rows using an explicit deficit-and-efficiency rule (`deficit / (0.70 * slope_factor * rain_factor)`), trained MultiOutput Random Forest and XGBoost regressors (holdout + 5-fold CV, `results/fertilizer_results.csv`, `models/fertilizer_model.joblib`), and built `fertilizer_advice()` returning Urea/SSP/MOP weights, slope-based split applications (1/2/3), and >=25 mm 48h rain delay warnings. Documented the rule-surrogate limitation in `docs/LIMITATIONS.md`.
+3. Built `src/explain/shap_utils.py` and `src/explain/plain_words.py`: generated global SHAP importance plots (`results/figures/shap_crop_global.png`, `results/figures/shap_fert_global.png`), verified 50-row exact additivity (`results/shap_sanity.csv`), and implemented `explain_crop_local()` with farmer-friendly sentences and Chart.js data.
+4. Built `src/services/alerts.py` for RUSLE-style erosion risk (low/medium/high + hill practices), frost alerts, heavy-rain alerts (>=25 mm/day), and dry-spell/high-ET0 alerts, with boundary unit tests in `tests/test_alerts.py`.
+5. Implemented Algorithm 1 in `src/services/advisory.py` (`run_advisory`, CLI helper, and offline fallback via `rain_model` when API & cache fail, tested via monkeypatch in `tests/test_advisory.py`). Generated `results/scenario_comparison.md` comparing Coimbatore, Ooty, and Kodaikanal.
+6. Ran the 200-plot terrain-effect study (`src/models/terrain_effect.py`, `results/terrain_effect.csv`, `results/figures/terrain_effect.png`) varying slope from 2 to 35 degrees.
+
+Files created or changed:
+- `data/knowledge/crop_knowledge.json`, `src/services/knowledge.py`
+- `src/models/fertilizer.py`, `models/fertilizer_model.joblib`, `results/fertilizer_results.csv`
+- `src/explain/shap_utils.py`, `src/explain/plain_words.py`, `results/shap_sanity.csv`, `results/figures/shap_crop_global.png`, `results/figures/shap_fert_global.png`
+- `src/services/alerts.py`, `src/services/advisory.py`, `results/scenario_comparison.md`
+- `src/models/terrain_effect.py`, `results/terrain_effect.csv`, `results/figures/terrain_effect.png`
+- `tests/test_knowledge.py`, `tests/test_fertilizer.py`, `tests/test_shap.py`, `tests/test_alerts.py`, `tests/test_advisory.py`
+- `docs/LIMITATIONS.md`, `docs/daily_logs/day4_log.txt`, `docs/notes/day4_notes.md`, `docs/notes/day4_notes.docx`, `README.md`, `PROGRESS.md`
+
+How it was checked (commands run and what they printed):
+- `.\.venv\Scripts\python.exe -m src.models.fertilizer` -> Saved `results/fertilizer_results.csv` and `models/fertilizer_model.joblib` (best=XGBoost, R2=0.9992)
+- `.\.venv\Scripts\python.exe -m src.explain.shap_utils` -> Saved global SHAP plots and `results/shap_sanity.csv` (`max_abs_diff=0.00e+00`)
+- `.\.venv\Scripts\python.exe -m src.services.advisory --location ooty --N 90 --P 42 --K 43 --ph 6.0` -> Returned live advisory in 6293.64 ms with 5 plain-language SHAP sentences
+- `.\.venv\Scripts\python.exe -m src.services.advisory --compare` -> Saved `results/scenario_comparison.md`
+- `.\.venv\Scripts\python.exe -m src.models.terrain_effect` -> Saved `results/terrain_effect.csv` and `results/figures/terrain_effect.png`
+- `.\.venv\Scripts\python.exe scripts/verify.py` -> `[PASS] compileall`, `[PASS] pytest (34 passed)`, `[PASS] placeholder_scan (53 Python files checked)`, `[PASS] results_refs`
+
+Results obtained (real numbers copied from results/ files):
+- `results/fertilizer_results.csv`: RandomForest holdout R2=0.9981 (CV MAE=0.974 kg/ha); XGBoost holdout R2=0.9992 (holdout MAE=0.852, RMSE=1.861, CV MAE=0.858).
+- `results/shap_sanity.csv`: 50 rows checked, `max_abs_diff = 0.00e+00` (base + sum(SHAP) matches model probability exactly).
+- `results/scenario_comparison.md` (N=90, P=42, K=43, ph=6.0): Coimbatore (431 m) -> jute, Urea/SSP/MOP = 0.0/0.0/0.8 kg/ha; Ooty (2236 m) & Kodaikanal (2085 m) -> maize, Urea/SSP/MOP = 140.9/175.6/18.2 kg/ha.
+- `results/terrain_effect.csv` (200 plots, 2-35 deg): gentle -> fert 433.54 kg/ha, irrig 20.00 min, erosion 4.98; moderate -> fert 485.92 kg/ha, irrig 16.39 min, erosion 14.02; steep -> fert 574.02 kg/ha, irrig 10.00 min, erosion 27.54.
+
+Problems faced and how they were solved:
+- None; all Day 4 modules, experiments, and 34 tests passed cleanly.
+
+Pending work / plan for the next day:
+- Day 5: Build the complete Flask web application (auth, plot management, live advisory dashboard with Chart.js SHAP & 7-day forecast charts, farmer feedback logging, offline Bootstrap 5 & Chart.js assets, and Flask integration tests).

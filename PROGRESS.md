@@ -31,4 +31,14 @@
 - [x] Task 6: Irrigation ablation & sensitivity (`results/irrigation_ablation.csv`, `results/sensitivity.csv`, `results/sensitivity_summary.txt`) — 2026-12-07 19:35 IST
 - [x] Task 7: Policy service (`src/services/irrigation_service.py`, tests) — 2026-12-07 19:37 IST
 - [x] Task 8: Day 3 documentation (`day3_log.txt`, `day3_notes.md`, `day3_notes.docx`, `README.md`, `PROGRESS.md`) — 2026-12-07 19:38 IST
-- [ ] Day 3 Acceptance Checks & GitHub Push
+- [x] Day 3 Acceptance Checks & GitHub Push (local commit `6fd68ff`; push deferred pending user GitHub login) — 2026-12-07 19:38 IST
+
+## Day 4 — Crop knowledge base, fertilizer model, SHAP, hill alerts, advisory engine
+- [x] Task 1: Crop knowledge base (`data/knowledge/crop_knowledge.json`, `src/services/knowledge.py`, tests) — 2026-12-07 19:37 IST
+- [x] Task 2: Fertilizer model (`src/models/fertilizer.py`, `results/fertilizer_results.csv`, `docs/LIMITATIONS.md`, tests) — 2026-12-07 19:43 IST
+- [x] Task 3: SHAP explanations (`src/explain/shap_utils.py`, `src/explain/plain_words.py`, `results/shap_sanity.csv`, plots) — 2026-12-07 19:44 IST
+- [x] Task 4: Hill-specific alerts (`src/services/alerts.py`, tests) — 2026-12-07 19:39 IST
+- [x] Task 5: Advisory engine (`src/services/advisory.py`, `results/scenario_comparison.md`, tests) — 2026-12-07 19:44 IST
+- [x] Task 6: Terrain-effect study (`src/models/terrain_effect.py`, `results/terrain_effect.csv`, `results/figures/terrain_effect.png`) — 2026-12-07 19:45 IST
+- [x] Task 7: Day 4 documentation (`day4_log.txt`, `day4_notes.md`, `day4_notes.docx`, `README.md`, `PROGRESS.md`) — 2026-12-07 19:46 IST
+- [ ] Day 4 Acceptance Checks & GitHub Push
